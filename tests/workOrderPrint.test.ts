@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWorkOrderPrintHtml } from '../src/components/admin/workOrderPrint';
+import { buildWorkOrderPrintHtml, getPrintablePhotos } from '../src/components/admin/workOrderPrint';
 import type { WorkOrderSubmission } from '@/hooks/useSubmissions';
 
 test('work order printing excludes all uploaded pictures', () => {
@@ -41,4 +41,18 @@ test('work order printing retains all non-photo details', () => {
   assert.ok(html.includes('Cash'));
   assert.ok(html.includes('Bill Customer'));
   assert.ok(html.includes('Keep this imported information'));
+});
+
+test('printing includes only the photos selected from this work order', () => {
+  const photos = ['https://example.com/first.jpg', 'https://example.com/second.jpg'];
+  const submission = { customer_name: 'Selected Test', created_at: '2026-11-18T02:21:00Z', status: 'new', photos } as WorkOrderSubmission;
+  const html = buildWorkOrderPrintHtml(submission, [photos[1], 'https://example.com/unrelated.jpg']);
+  assert.ok(html.includes(photos[1]));
+  assert.equal(html.includes(photos[0]), false);
+  assert.equal(html.includes('https://example.com/unrelated.jpg'), false);
+  assert.ok(html.includes('Selected Test'));
+});
+
+test('videos cannot be selected as printable photos', () => {
+  assert.deepEqual(getPrintablePhotos(['https://example.com/photo.jpeg', 'https://example.com/clip.mp4?download=1']), ['https://example.com/photo.jpeg']);
 });

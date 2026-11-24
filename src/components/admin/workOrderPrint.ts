@@ -28,7 +28,13 @@ const billingStatuses: Record<string, string> = {
 const row = (label: string, value: string) =>
   `<p><span class="l">${esc(label)}:</span> ${value}</p>`;
 
-export const buildWorkOrderPrintHtml = (s: WorkOrderSubmission): string => {
+export const getPrintablePhotos = (photos: string[] | null | undefined): string[] =>
+  [...new Set(photos ?? [])].filter((url) =>
+    /^https?:\/\//i.test(url) && !/\.(mp4|mov|webm|m4v)(?:[?#]|$)/i.test(url));
+
+export const buildWorkOrderPrintHtml = (s: WorkOrderSubmission, selectedPhotos: string[] = []): string => {
+  const selected = new Set(selectedPhotos);
+  const photos = getPrintablePhotos(s.photos).filter((url) => selected.has(url));
   const created = s.created_at
     ? format(new Date(s.created_at), 'MMM d, yyyy h:mm a')
     : 'N/A';
@@ -50,6 +56,11 @@ export const buildWorkOrderPrintHtml = (s: WorkOrderSubmission): string => {
   p { margin: 2px 0; }
   .l { font-weight: bold; }
   .box { border: 1px solid #999; padding: 8px; white-space: pre-wrap; }
+  .photos { break-before: page; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  figure { margin: 0; break-inside: avoid; }
+  figure img { width: 100%; height: 100mm; object-fit: contain; }
+  figcaption { margin-top: 4px; }
   @page { margin: 12mm; }
 </style>
 </head>
@@ -107,18 +118,23 @@ export const buildWorkOrderPrintHtml = (s: WorkOrderSubmission): string => {
         : ''
     }
   </div>
+  ${photos.length ? `<section class="photos"><h2>Selected Photos</h2><div class="photo-grid">${photos.map((url) =>
+    `<figure><img src="${esc(url)}" alt="Work order photo ${getPrintablePhotos(s.photos).indexOf(url) + 1}" /><figcaption>Photo ${getPrintablePhotos(s.photos).indexOf(url) + 1}</figcaption></figure>`
+  ).join('')}</div></section>` : ''}
 </body>
 </html>`;
 };
 
-export const printWorkOrder = (submission: WorkOrderSubmission): boolean => {
+export const printWorkOrder = (submission: WorkOrderSubmission, selectedPhotos: string[] = []): boolean => {
   const win = window.open('', '_blank', 'width=900,height=1000');
   if (!win) return false;
   win.document.open();
-  win.document.write(buildWorkOrderPrintHtml(submission));
+  win.document.write(buildWorkOrderPrintHtml(submission, selectedPhotos));
   win.document.close();
   win.focus();
-  const trigger = () => {
+  const trigger = async () => {
+    await Promise.all(Array.from(win.document.images).map((image) =>
+      image.decode().catch(() => undefined)));
     win.print();
   };
   if (win.document.readyState === 'complete') {

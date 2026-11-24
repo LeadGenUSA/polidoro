@@ -19,7 +19,8 @@ import {
   Clock
 } from 'lucide-react';
 import { WorkOrderEditDialog } from './WorkOrderEditDialog';
-import { printWorkOrder } from './workOrderPrint';
+import { getPrintablePhotos, printWorkOrder } from './workOrderPrint';
+import { WorkOrderPrintDialog } from './WorkOrderPrintDialog';
 import { toast } from 'sonner';
 import type { WorkOrderSubmission, SubmissionStatus } from '@/hooks/useSubmissions';
 
@@ -62,6 +63,7 @@ export const WorkOrderSubmissionCard = ({
 }: WorkOrderSubmissionCardProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
 
   const statusColors: Record<SubmissionStatus, string> = {
     new: 'bg-yellow-100 text-yellow-800',
@@ -72,6 +74,10 @@ export const WorkOrderSubmissionCard = ({
   };
 
   const handlePrint = () => {
+    if (getPrintablePhotos(submission.photos).length > 0) {
+      setPrintOpen(true);
+      return;
+    }
     const ok = printWorkOrder(submission);
     if (!ok) {
       toast.error('Please allow pop-ups for this site to print work orders.');
@@ -298,6 +304,7 @@ export const WorkOrderSubmissionCard = ({
         onOpenChange={setEditOpen}
         onSave={onEdit}
       />
+      <WorkOrderPrintDialog submission={submission} open={printOpen} onOpenChange={setPrintOpen} />
     </Card>
   );
 };
