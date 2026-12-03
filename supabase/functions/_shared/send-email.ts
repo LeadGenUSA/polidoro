@@ -4,6 +4,12 @@ export async function sendEmail(options: {
   html: string;
   replyTo?: string;
   from?: string;
+  attachments?: Array<{
+    filename: string;
+    content: string;
+    content_type?: string;
+    content_id?: string;
+  }>;
 }) {
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
   if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
@@ -20,6 +26,7 @@ export async function sendEmail(options: {
       subject: options.subject,
       html: options.html,
       reply_to: options.replyTo,
+      ...(options.attachments?.length ? { attachments: options.attachments } : {}),
     }),
   });
 

@@ -2,7 +2,12 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { verifyTurnstile } from "../_shared/verify-turnstile.ts";
 import { sendEmail } from "../_shared/send-email.ts";
-import { escapeHtml, escapeUrl } from "../_shared/escape-html.ts";
+import { escapeHtml } from "../_shared/escape-html.ts";
+import {
+  buildWorkOrderEmailVariants,
+  getWorkOrderEmailRecipients,
+  prepareWorkOrderEmailPhotos,
+} from "../_shared/work-order-email-photos.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -200,34 +205,26 @@ const handler = async (req: Request): Promise<Response> => {
       </div>
     `;
 
-    const photosHtml = data.photos && data.photos.length > 0 ? `
-        <h3 style="color: #1e3a5f; margin-top: 16px;">Photos</h3>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-          ${data.photos.map((url, index) => {
-            const safeUrl = escapeUrl(url);
-            if (!safeUrl) return '';
-            return `<a href="${safeUrl}" target="_blank" style="display: inline-block;">
-              <img src="${safeUrl}" alt="Work order photo ${index + 1}" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd;" />
-            </a>`;
-          }).join('')}
-        </div>
-        ` : '';
-    const NO_PHOTO_RECIPIENTS = ['diane@bigcityplumbing.com'];
-    const recipients = ['mike@bigcityplumbing.com', 'info@bigcityplumbing.com'];
-    if (data.emailTo && !NO_PHOTO_RECIPIENTS.includes(data.emailTo.trim().toLowerCase())) recipients.push(data.emailTo);
+    const preparedPhotos = await prepareWorkOrderEmailPhotos(
+      data.photos || [],
+      Deno.env.get('SUPABASE_URL') || '',
+    );
+    const emailVariants = buildWorkOrderEmailVariants(emailHtml, preparedPhotos);
+    const { photoRecipients, noPhotoRecipients } = getWorkOrderEmailRecipients(data.emailTo);
     const subject = [data.customerName, data.streetAddress].filter(Boolean).length
       ? `Work Order - ${[data.customerName, data.streetAddress].filter(Boolean).join(' - ')}`
       : 'Work Order Submission';
 
     await sendEmail({
-      to: recipients,
+      to: photoRecipients,
       subject,
-      html: compactEmailHtml(emailHtml.replace('__PHOTOS__', photosHtml)),
+      html: compactEmailHtml(emailVariants.photoHtml),
+      attachments: emailVariants.photoAttachments,
     });
     await sendEmail({
-      to: NO_PHOTO_RECIPIENTS,
+      to: noPhotoRecipients,
       subject,
-      html: compactEmailHtml(emailHtml.replace('__PHOTOS__', '')),
+      html: compactEmailHtml(emailVariants.noPhotoHtml),
     });
 
     console.log("Work order email sent successfully via Resend");
