@@ -42,10 +42,12 @@ export function useBlogPosts(filter?: 'draft' | 'published' | 'rejected' | 'all'
 
   const updatePost = async (id: string, updates: Partial<BlogPost>) => {
     try {
-      const updateData: Record<string, unknown> = { ...updates };
-      if (updates.status === 'published' && !updates.published_at) {
-        updateData.published_at = new Date().toISOString();
-      }
+      const updateData = {
+        ...updates,
+        ...(updates.status === 'published' && !updates.published_at
+          ? { published_at: new Date().toISOString() }
+          : {}),
+      };
       const { error } = await supabase.from('blog_posts').update(updateData).eq('id', id);
       if (error) throw error;
       toast({ title: 'Post updated successfully' });
