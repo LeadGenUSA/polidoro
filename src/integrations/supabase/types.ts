@@ -28,6 +28,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -64,6 +65,7 @@ export type Database = {
           next_topic: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           generation_frequency?: Database["public"]["Enums"]["blog_generation_frequency"]
           id?: string
@@ -89,6 +91,7 @@ export type Database = {
           topic: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -144,6 +147,7 @@ export type Database = {
           vent_location_notes: string | null
           zone_size: string | null
         }
+        ComputedFields: never
         Insert: {
           baseboard?: string | null
           boiler_access?: string | null
@@ -229,6 +233,7 @@ export type Database = {
           is_active: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -260,6 +265,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -298,6 +304,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -355,6 +362,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           created_at?: string
@@ -416,6 +424,7 @@ export type Database = {
           what_did_well: string | null
           would_recommend: string | null
         }
+        ComputedFields: never
         Insert: {
           additional_comments?: string | null
           areas_to_improve?: string | null
@@ -477,6 +486,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -523,6 +533,7 @@ export type Database = {
           water_sampling_ph: string | null
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           apt_number?: string | null
           billing_status?: string | null
@@ -602,6 +613,7 @@ export type Database = {
           view_count: string | null
           youtube_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
