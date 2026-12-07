@@ -50,7 +50,24 @@ export async function uploadFileWithConversion(
   }
 
   // Standard upload for non-HEIC files
-  const fileExt = file.name.split('.').pop();
+  const fileExt = file.name.split('.').pop()?.toLowerCase() ?? '';
+
+  if (bucket === 'work-order-photos') {
+    // Direct public uploads are closed; get a one-time signed upload slot.
+    const { data: slot, error: slotError } = await supabase.functions.invoke(
+      'work-order-upload-url',
+      { body: { extension: fileExt } }
+    );
+    if (slotError || !slot?.path || !slot?.token) {
+      throw slotError ?? new Error('Could not prepare upload');
+    }
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .uploadToSignedUrl(slot.path, slot.token, file);
+    if (error) throw error;
+    return supabase.storage.from(bucket).getPublicUrl(data.path).data.publicUrl;
+  }
+
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
 
   const { data, error } = await supabase.storage

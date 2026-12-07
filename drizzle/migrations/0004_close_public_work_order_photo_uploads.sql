@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Anyone can upload work order photos" ON storage.objects;
