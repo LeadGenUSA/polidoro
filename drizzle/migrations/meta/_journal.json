@@ -29,13 +29,6 @@
       "when": 1790020084227,
       "tag": "0003_add_pending_submission_status",
       "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1796686872013,
-      "tag": "0004_close_public_work_order_photo_uploads",
-      "breakpoints": true
     }
   ]
 }
