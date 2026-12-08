@@ -63,11 +63,6 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/navien-care-membership" className="text-primary-foreground/80 hover:text-secondary transition-colors text-sm">
-                  Navien Care Membership
-                </Link>
-              </li>
-              <li>
                 <Link to="/work-order" className="text-primary-foreground/80 hover:text-secondary transition-colors text-sm">
                   Work Order
                 </Link>
