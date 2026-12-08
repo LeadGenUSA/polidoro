@@ -3,10 +3,18 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
-import { Phone, ShieldCheck, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell } from 'lucide-react';
+import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell } from 'lucide-react';
 import navienUnit from '@/assets/NFB-C-2021-small.png';
 
 export const MEMBERSHIP_PRICING = { regular: 325, intro: 275, savings: 50 };
+
+const ComingSoonBadge = ({ className = '' }: { className?: string }) => (
+  <span
+    className={`inline-block rounded-full border border-secondary/40 bg-secondary/20 px-4 py-1 text-xs font-bold uppercase tracking-wide text-secondary ${className}`}
+  >
+    Coming Soon
+  </span>
+);
 
 const benefits = [
   { icon: Droplets, text: 'One annual professional Navien descaling, where applicable' },
@@ -38,13 +46,13 @@ const NavienCareMembership = () => (
 
     <section className="hero-gradient pt-32 pb-20 lg:pt-40 lg:pb-28">
       <div className="container mx-auto px-4 lg:px-8 text-primary-foreground text-center max-w-3xl">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/20 border border-secondary/30 mb-6">
-          <ShieldCheck className="w-4 h-4 text-secondary" />
-          <span className="text-sm font-medium">Introductory Membership Special</span>
-        </div>
+        <ComingSoonBadge className="mb-6" />
         <h1 className="text-4xl lg:text-5xl font-bold mb-4">Big City Navien Care Membership</h1>
         <p className="text-xl lg:text-2xl">
           Protect Your Investment. <span className="text-secondary font-semibold">Save ${MEMBERSHIP_PRICING.savings} When You Join!</span>
+        </p>
+        <p className="mt-4 text-sm text-primary-foreground/80">
+          Enrollment opening soon — call (631) 361-9500 for details.
         </p>
       </div>
     </section>
@@ -57,7 +65,7 @@ const NavienCareMembership = () => (
         </div>
         <div className="rounded-2xl border-2 border-secondary bg-card p-8 shadow-card text-center">
           <span className="inline-block bg-secondary text-secondary-foreground text-sm font-bold px-4 py-1 rounded-full mb-4">
-            Join Now &amp; Save ${MEMBERSHIP_PRICING.savings}
+            Coming Soon — Save ${MEMBERSHIP_PRICING.savings}
           </span>
           <p className="text-muted-foreground">
             Regular annual membership: <span className="line-through">${MEMBERSHIP_PRICING.regular}</span>
@@ -92,8 +100,9 @@ const NavienCareMembership = () => (
 
     <section className="hero-gradient py-16">
       <div className="container mx-auto px-4 lg:px-8 text-center text-primary-foreground">
+        <ComingSoonBadge className="mb-4" />
         <h2 className="text-3xl font-bold mb-3">Become a Member Today</h2>
-        <p className="mb-6">Call (631) 361-9500 or visit bigcityplumbing.com.</p>
+        <p className="mb-6">Enrollment opening soon. Call (631) 361-9500 or visit bigcityplumbing.com.</p>
         <Button asChild size="lg" variant="secondary">
           <a href="tel:6313619500"><Phone className="w-4 h-4 mr-2" />Call (631) 361-9500</a>
         </Button>
