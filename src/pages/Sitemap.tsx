@@ -14,6 +14,7 @@ const staticCategories = [
       { name: 'Services', path: '/services' },
       { name: 'About Us', path: '/about-us' },
       { name: 'Contact Us', path: '/contact-us' },
+      { name: 'Navien Care Membership', path: '/navien-care-membership' },
     ],
   },
   {

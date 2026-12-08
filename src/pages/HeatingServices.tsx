@@ -2,6 +2,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import { Phone, Flame, Thermometer, Fuel, Gauge, Droplets, Zap, Settings, RefreshCw, ThermometerSun, Home, Waves } from 'lucide-react';
 import industryLeadingProducts from '@/assets/industry-leading-products.webp';
 import navienBoiler from '@/assets/NFB-C-2021-small.png';
@@ -162,6 +163,19 @@ const HeatingServices = () => {
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Navien Care Membership promo */}
+      <section className="py-12 bg-card">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="rounded-2xl border-2 border-secondary p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <h2 className="text-2xl font-bold text-foreground">Navien Care Membership</h2>
+              <p className="text-muted-foreground">Annual descaling, diagnostics and priority service. Join for $275 your first year and save $50.</p>
+            </div>
+            <Button asChild size="lg" variant="secondary"><Link to="/navien-care-membership">Learn More</Link></Button>
           </div>
         </div>
       </section>

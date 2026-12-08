@@ -27,6 +27,7 @@ import BlogPost from "./pages/BlogPost";
 import ContactUs from "./pages/ContactUs";
 import NotFound from "./pages/NotFound";
 import Financing from "./pages/Financing";
+import NavienCareMembership from "./pages/NavienCareMembership";
 import Sitemap from "./pages/Sitemap";
 import GoogleTagManager from "./components/GoogleTagManager";
 import CookieConsent from "./components/CookieConsent";
@@ -65,6 +66,7 @@ const App = () => (
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/contact-us" element={<ContactUs />} />
             <Route path="/financing" element={<Financing />} />
+            <Route path="/navien-care-membership" element={<NavienCareMembership />} />
             <Route path="/sitemap" element={<Sitemap />} />
             {/* Old URL redirects */}
             <Route path="/authorized-navien-dealer" element={<Navigate to="/heating-services" replace />} />
