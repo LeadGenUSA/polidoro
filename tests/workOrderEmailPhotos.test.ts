@@ -5,20 +5,20 @@ import {
   getWorkOrderEmailRecipients,
 } from '../supabase/functions/_shared/work-order-email-photos.ts';
 
-test('Mike and info receive the photo email and Diane receives a separate copy', () => {
+test('Mike, Diane and info all receive the photo email', () => {
   const recipients = getWorkOrderEmailRecipients('office@example.com');
   assert.deepEqual(recipients.photoRecipients, [
     'mike@bigcityplumbing.com',
+    'diane@bigcityplumbing.com',
     'info@bigcityplumbing.com',
     'office@example.com',
   ]);
-  assert.deepEqual(recipients.noPhotoRecipients, ['diane@bigcityplumbing.com']);
+  assert.deepEqual(recipients.noPhotoRecipients, []);
 });
 
-test('Diane is never added to the photo email through the optional recipient field', () => {
-  const recipients = getWorkOrderEmailRecipients('Diane@bigcityplumbing.com');
-  assert.equal(recipients.photoRecipients.includes('Diane@bigcityplumbing.com'), false);
-  assert.deepEqual(recipients.noPhotoRecipients, ['diane@bigcityplumbing.com']);
+test('Diane is not emailed twice when typed into the optional recipient field', () => {
+  const recipients = getWorkOrderEmailRecipients('diane@bigcityplumbing.com');
+  assert.equal(recipients.photoRecipients.filter((r) => r === 'diane@bigcityplumbing.com').length, 1);
 });
 
 test('the photo email embeds its pictures and Diane’s copy has no pictures or links', () => {

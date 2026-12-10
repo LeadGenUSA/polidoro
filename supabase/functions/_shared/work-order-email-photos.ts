@@ -18,11 +18,11 @@ const MAX_TOTAL_INLINE_BYTES = 24 * 1024 * 1024;
 const MAX_INLINE_PHOTOS = 10;
 
 export function getWorkOrderEmailRecipients(emailTo?: string) {
-  const noPhotoRecipients = ["diane@bigcityplumbing.com"];
-  const photoRecipients = ["mike@bigcityplumbing.com", "info@bigcityplumbing.com"];
+  const noPhotoRecipients: string[] = [];
+  const photoRecipients = ["mike@bigcityplumbing.com", "diane@bigcityplumbing.com", "info@bigcityplumbing.com"];
   const additional = emailTo?.trim();
 
-  if (additional && !noPhotoRecipients.includes(additional.toLowerCase())) {
+  if (additional && !photoRecipients.includes(additional.toLowerCase())) {
     photoRecipients.push(additional);
   }
 

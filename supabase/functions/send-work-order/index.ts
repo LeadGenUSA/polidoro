@@ -221,7 +221,7 @@ const handler = async (req: Request): Promise<Response> => {
       html: compactEmailHtml(emailVariants.photoHtml),
       attachments: emailVariants.photoAttachments,
     });
-    await sendEmail({
+    if (noPhotoRecipients.length) await sendEmail({
       to: noPhotoRecipients,
       subject,
       html: compactEmailHtml(emailVariants.noPhotoHtml),
