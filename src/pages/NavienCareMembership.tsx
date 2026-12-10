@@ -3,7 +3,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
-import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell } from 'lucide-react';
+import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard } from 'lucide-react';
 import navienUnit from '@/assets/NFB-C-2021-small.png';
 
 export const MEMBERSHIP_PRICING = { regular: 325, intro: 275, savings: 50 };
@@ -17,11 +17,11 @@ const ComingSoonBadge = ({ className = '' }: { className?: string }) => (
 );
 
 const benefits = [
-  { icon: Droplets, text: 'One annual professional Navien descaling, where applicable' },
-  { icon: Search, text: 'Comprehensive Navien system diagnostic inspection' },
+  { icon: Droplets, text: 'One annual professional descaling, where applicable' },
+  { icon: Search, text: 'A comprehensive system diagnostic inspection' },
   { icon: Wrench, text: 'Preventive maintenance and applicable filter cleaning' },
   { icon: CalendarClock, text: 'Priority service scheduling' },
-  { icon: BadgePercent, text: 'Exclusive member discounts on eligible repairs and additional services (pricing quoted with estimates; no fixed repair price list)' },
+  { icon: BadgePercent, text: 'Discounts on eligible repairs and services' },
   { icon: Bell, text: 'Annual maintenance reminders' },
 ];
 
@@ -57,6 +57,21 @@ const NavienCareMembership = () => (
       </div>
     </section>
 
+    <section className="py-16 bg-background">
+      <div className="container mx-auto px-4 lg:px-8 max-w-3xl text-center">
+        <p className="text-lg text-foreground leading-relaxed">
+          At Big City Plumbing and Heating, we want to help you keep your Navien heating system running smoothly all year.
+          As the team that installs and services these systems, we know how important regular maintenance can be.
+        </p>
+        <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-secondary/40 bg-secondary/10 px-5 py-2">
+          <BadgeCheck className="w-5 h-5 text-secondary shrink-0" />
+          <span className="text-sm font-semibold text-foreground">
+            Our team is certified by Navien and boiler manufacturers
+          </span>
+        </div>
+      </div>
+    </section>
+
     <section className="py-20 bg-background">
       <div className="container mx-auto px-4 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
         <div className="text-center">
@@ -72,6 +87,10 @@ const NavienCareMembership = () => (
           </p>
           <p className="text-6xl font-bold text-primary my-3">${MEMBERSHIP_PRICING.intro}</p>
           <p className="text-muted-foreground mb-6">Introductory first-year price</p>
+          <p className="text-foreground mb-6">
+            Join now for our introductory first-year price of ${MEMBERSHIP_PRICING.intro} — that&apos;s ${MEMBERSHIP_PRICING.savings} off the
+            regular annual price of ${MEMBERSHIP_PRICING.regular}.
+          </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild size="lg" variant="secondary">
               <a href="tel:6313619500"><Phone className="w-4 h-4 mr-2" />(631) 361-9500</a>
@@ -80,14 +99,18 @@ const NavienCareMembership = () => (
               <Link to="/contact-us">Request Info</Link>
             </Button>
           </div>
+          <p className="mt-6 inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <CreditCard className="w-4 h-4 text-secondary shrink-0" />
+            We accept credit cards and checks.
+          </p>
         </div>
       </div>
     </section>
 
     <section className="py-20 subtle-gradient">
       <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
-        <h2 className="text-3xl font-bold text-center text-foreground mb-10">Membership Includes</h2>
-        <ul className="grid sm:grid-cols-2 gap-4">
+        <h2 className="text-3xl font-bold text-center text-foreground mb-4">Join our Navien Care Membership and enjoy:</h2>
+        <ul className="grid sm:grid-cols-2 gap-4 mt-10">
           {benefits.map(({ icon: Icon, text }) => (
             <li key={text} className="flex gap-4 items-start bg-card rounded-xl p-5 shadow-card">
               <Icon className="w-6 h-6 text-secondary shrink-0 mt-0.5" />
@@ -101,14 +124,20 @@ const NavienCareMembership = () => (
     <section className="hero-gradient py-16">
       <div className="container mx-auto px-4 lg:px-8 text-center text-primary-foreground">
         <ComingSoonBadge className="mb-4" />
-        <h2 className="text-3xl font-bold mb-3">Become a Member Today</h2>
-        <p className="mb-6">Enrollment opening soon. Call (631) 361-9500 or visit bigcityplumbing.com.</p>
+        <h2 className="text-3xl font-bold mb-3">Ready to join?</h2>
+        <p className="mb-6">
+          Call (631) 361-9500 or visit bigcityplumbing.com. We&apos;d be happy to help you get started.
+        </p>
         <Button asChild size="lg" variant="secondary">
           <a href="tel:6313619500"><Phone className="w-4 h-4 mr-2" />Call (631) 361-9500</a>
         </Button>
-        <p className="text-xs text-primary-foreground/70 mt-8 max-w-2xl mx-auto">
-          Service procedures vary by Navien model and condition. Repairs and replacement parts are additional.
-          Introductory pricing applies to the first year; renewal terms disclosed at enrollment.
+        <p className="mt-8 text-primary-foreground/90 max-w-2xl mx-auto">
+          Thank you for choosing Big City Plumbing and Heating. We appreciate your business and look forward to taking care of your system.
+        </p>
+        <p className="text-xs text-primary-foreground/70 mt-6 max-w-2xl mx-auto">
+          Service procedures vary by system model and condition; repairs and replacement parts are additional.
+          Member discounts on eligible repairs and services are quoted with estimates; there is no fixed repair price list.
+          Introductory pricing applies to the first year. Ask us about membership details and renewal terms.
         </p>
       </div>
     </section>
