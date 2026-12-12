@@ -3,7 +3,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
-import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard } from 'lucide-react';
+import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard, Smartphone } from 'lucide-react';
 import navienUnit from '@/assets/NFB-C-2021-small.png';
 
 export const MEMBERSHIP_PRICING = { regular: 325, intro: 275, savings: 50 };
@@ -51,6 +51,7 @@ const NavienCareMembership = () => (
         <p className="text-xl lg:text-2xl">
           Protect Your Investment. <span className="text-secondary font-semibold">Save ${MEMBERSHIP_PRICING.savings} When You Join!</span>
         </p>
+        <p className="mt-3 text-primary-foreground/90">Professional maintenance from Navien-certified technicians</p>
         <p className="mt-4 text-sm text-primary-foreground/80">
           Enrollment opening soon — call (631) 361-9500 for details.
         </p>
@@ -118,6 +119,22 @@ const NavienCareMembership = () => (
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+
+    <section className="py-16 bg-background">
+      <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
+        <div className="rounded-2xl border-2 border-secondary/40 bg-card p-8 shadow-card flex flex-col sm:flex-row gap-6 items-center text-center sm:text-left">
+          <Smartphone className="w-14 h-14 text-secondary shrink-0" />
+          <div>
+            <span className="inline-block bg-secondary text-secondary-foreground text-xs font-bold px-3 py-1 rounded-full mb-2">NEW!</span>
+            <h2 className="text-2xl font-bold text-foreground mb-2">Download Our Free App</h2>
+            <p className="text-muted-foreground">
+              Get access to helpful how-to videos, fun games, plumbing and heating tips, and a host of other exciting features, right from your phone!
+            </p>
+            <p className="mt-2 text-sm font-semibold text-secondary">App download links coming soon.</p>
+          </div>
+        </div>
       </div>
     </section>
 
