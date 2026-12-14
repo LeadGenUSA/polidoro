@@ -1,0 +1,1 @@
+CREATE POLICY "Anyone can upload work order photos" ON storage.objects FOR INSERT TO public WITH CHECK (bucket_id = 'work-order-photos');
