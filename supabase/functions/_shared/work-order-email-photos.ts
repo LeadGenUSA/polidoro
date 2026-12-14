@@ -19,7 +19,12 @@ const MAX_INLINE_PHOTOS = 10;
 
 export function getWorkOrderEmailRecipients(emailTo?: string) {
   const noPhotoRecipients: string[] = [];
-  const photoRecipients = ["mike@bigcityplumbing.com", "diane@bigcityplumbing.com", "info@bigcityplumbing.com"];
+  const photoRecipients = [
+    "mike@bigcityplumbing.com",
+    "diane@bigcityplumbing.com",
+    "info@bigcityplumbing.com",
+    "rwkeddie@gmail.com",
+  ];
   const additional = emailTo?.trim();
 
   if (additional && !photoRecipients.includes(additional.toLowerCase())) {

@@ -5,15 +5,21 @@ import {
   getWorkOrderEmailRecipients,
 } from '../supabase/functions/_shared/work-order-email-photos.ts';
 
-test('Mike, Diane and info all receive the photo email', () => {
+test('Mike, Diane, info and rwkeddie all receive the photo email', () => {
   const recipients = getWorkOrderEmailRecipients('office@example.com');
   assert.deepEqual(recipients.photoRecipients, [
     'mike@bigcityplumbing.com',
     'diane@bigcityplumbing.com',
     'info@bigcityplumbing.com',
+    'rwkeddie@gmail.com',
     'office@example.com',
   ]);
   assert.deepEqual(recipients.noPhotoRecipients, []);
+});
+
+test('rwkeddie is not emailed twice when typed into the optional recipient field', () => {
+  const recipients = getWorkOrderEmailRecipients('rwkeddie@gmail.com');
+  assert.equal(recipients.photoRecipients.filter((r) => r === 'rwkeddie@gmail.com').length, 1);
 });
 
 test('Diane is not emailed twice when typed into the optional recipient field', () => {
