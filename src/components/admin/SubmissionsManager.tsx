@@ -228,6 +228,16 @@ export const SubmissionsManager = () => {
             className="pl-9"
           />
         </div>
+        <ul className="text-xs text-muted-foreground grid gap-1 sm:grid-cols-2 list-disc pl-5">
+          <li><span className="font-medium text-foreground">Any word or number:</span> <code>NCB240</code> — searches every field</li>
+          <li><span className="font-medium text-foreground">Part of a word:</span> <code>Dom</code> finds Dominguez (capitals don't matter)</li>
+          <li><span className="font-medium text-foreground">One field only:</span> <code>Boiler Type: NCB240</code></li>
+          <li><span className="font-medium text-foreground">Short field name:</span> <code>serial: 12345</code> or <code>zip: 11782</code></li>
+          <li><span className="font-medium text-foreground">Combine with and:</span> <code>Sayville and NCB240</code></li>
+          <li><span className="font-medium text-foreground">Combine with &amp;&amp;:</span> <code>zip: 11782 &amp;&amp; boiler: NCB</code></li>
+          <li><span className="font-medium text-foreground">Dropdown values:</span> use one word, e.g. <code>credit</code> or <code>parts</code></li>
+          <li><span className="font-medium text-foreground">Not searched:</span> photos, submitted date, status — and only the current tab</li>
+        </ul>
         {searchTerms.length > 0 && (
           <p className="text-sm text-muted-foreground">
             {filteredSubmissions.length} matching {filteredSubmissions.length === 1 ? 'record' : 'records'}
