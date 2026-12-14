@@ -220,12 +220,12 @@ export const SubmissionsManager = () => {
       {/* Search */}
       <div className="space-y-2">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground" strokeWidth={2.5} />
           <Input
             placeholder={`Search ${typeLabels[submissionType].label.toLowerCase()}... e.g. Boiler Type: NCB240 and Date Installed: 6/24/2021`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-9 border-2 border-foreground/70 font-semibold placeholder:font-semibold placeholder:text-foreground/70"
           />
         </div>
         <ul className="text-xs text-muted-foreground grid gap-1 sm:grid-cols-2 list-disc pl-5">
