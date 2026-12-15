@@ -53,10 +53,6 @@ const AdminLogin = () => {
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
-    if (!turnstileToken) {
-      toast({ title: 'Verification Required', description: 'Please complete the verification.', variant: 'destructive' });
-      return;
-    }
 
     setIsLoading(true);
     const { error } = await signIn(formData.email, formData.password);
@@ -177,8 +173,7 @@ const AdminLogin = () => {
                     </div>
                     {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
                   </div>
-                  <TurnstileWidget onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
-                  <Button type="submit" className="w-full" variant="hero" disabled={isLoading || !turnstileToken}>
+                  <Button type="submit" className="w-full" variant="hero" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
