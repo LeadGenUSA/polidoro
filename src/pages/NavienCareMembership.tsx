@@ -92,14 +92,6 @@ const NavienCareMembership = () => (
             Join now for our introductory first-year price of ${MEMBERSHIP_PRICING.intro} — that&apos;s ${MEMBERSHIP_PRICING.savings} off the
             regular annual price of ${MEMBERSHIP_PRICING.regular}.
           </p>
-          <a
-            href="https://link.clover.com/urlshortener/w5QGKb"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mb-4 flex min-h-[60px] w-full items-center justify-center rounded border border-[#8a0037] bg-[#001c8a] px-5 py-2.5 text-lg font-bold text-white no-underline hover:opacity-90"
-          >
-            Pay Here $275.00
-          </a>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild size="lg" variant="secondary">
               <a href="tel:6313619500"><Phone className="w-4 h-4 mr-2" />(631) 361-9500</a>
