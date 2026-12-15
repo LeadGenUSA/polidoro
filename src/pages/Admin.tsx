@@ -9,6 +9,7 @@ import { ImportReviewsButton } from '@/components/admin/ImportReviewsButton';
 import { SlideshowManager } from '@/components/admin/SlideshowManager';
 import { GalleryManager } from '@/components/admin/GalleryManager';
 import { SubmissionsManager } from '@/components/admin/SubmissionsManager';
+import { MembershipsManager } from '@/components/admin/MembershipsManager';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
@@ -37,7 +38,7 @@ import { useBlogPosts } from '@/hooks/useBlogPosts';
 const Admin = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isLoading: authLoading, signOut } = useAuth();
-  const [adminSection, setAdminSection] = useState<'reviews' | 'slideshow' | 'gallery' | 'submissions' | 'blog' | 'users' | 'videos'>('reviews');
+  const [adminSection, setAdminSection] = useState<'reviews' | 'slideshow' | 'gallery' | 'submissions' | 'blog' | 'users' | 'videos' | 'memberships'>('reviews');
   const { posts: blogDrafts } = useBlogPosts('draft');
   const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'rejected' | 'all'>('pending');
   const { reviews, isLoading, fetchReviews, approveReview, rejectReview, deleteReview } = useReviews(activeTab);
@@ -105,6 +106,10 @@ const Admin = () => {
       <main className="container mx-auto px-4 lg:px-8 py-8">
         {/* Section Tabs */}
         <div className="flex flex-wrap gap-2 mb-8">
+          <Button variant={adminSection === 'memberships' ? 'default' : 'outline'} onClick={() => setAdminSection('memberships')} className="gap-2">
+            <Users className="w-4 h-4" />
+            Memberships
+          </Button>
           <Button
             variant={adminSection === 'reviews' ? 'default' : 'outline'}
             onClick={() => setAdminSection('reviews')}
@@ -173,7 +178,9 @@ const Admin = () => {
           </Button>
         </div>
 
-        {adminSection === 'videos' ? (
+        {adminSection === 'memberships' ? (
+          <MembershipsManager />
+        ) : adminSection === 'videos' ? (
           <>
             <div className="mb-8">
               <h2 className="font-heading text-2xl font-bold text-foreground">YouTube Videos</h2>

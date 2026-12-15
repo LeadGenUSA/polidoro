@@ -256,6 +256,58 @@ export type Database = {
         }
         Relationships: []
       }
+      memberships: {
+        Row: {
+          amount_paid: number | null
+          created_at: string
+          customer_name: string
+          email: string | null
+          equipment_model: string | null
+          id: string
+          notes: string | null
+          payment_method: string | null
+          phone: string | null
+          renewal_date: string | null
+          serial_number: string | null
+          service_address: string | null
+          start_date: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paid?: number | null
+          created_at?: string
+          customer_name: string
+          email?: string | null
+          equipment_model?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          phone?: string | null
+          renewal_date?: string | null
+          serial_number?: string | null
+          service_address?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number | null
+          created_at?: string
+          customer_name?: string
+          email?: string | null
+          equipment_model?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          phone?: string | null
+          renewal_date?: string | null
+          serial_number?: string | null
+          service_address?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
