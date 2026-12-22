@@ -256,6 +256,226 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_agreement_documents: {
+        Row: {
+          created_at: string
+          enrollment_id: string
+          id: string
+          sha256: string
+          stage: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enrollment_id: string
+          id?: string
+          sha256: string
+          stage: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          enrollment_id?: string
+          id?: string
+          sha256?: string
+          stage?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_agreement_documents_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "membership_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membership_email_deliveries: {
+        Row: {
+          attempted_at: string | null
+          created_at: string
+          enrollment_id: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          provider_id: string | null
+          recipient: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string | null
+          created_at?: string
+          enrollment_id: string
+          id?: string
+          kind: string
+          payload: NonNullable<Json>
+          provider_id?: string | null
+          recipient: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempted_at?: string | null
+          created_at?: string
+          enrollment_id?: string
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          provider_id?: string | null
+          recipient?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_email_deliveries_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "membership_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membership_enrollments: {
+        Row: {
+          access_expires_at: string
+          access_token_hash: string
+          agreement_version: string
+          cancel_at_period_end: boolean
+          checkout_ready: boolean
+          created_at: string
+          customer_name: string
+          customer_signature: Json | null
+          customer_signed_at: string | null
+          email: string
+          environment: string
+          equipment_model: string | null
+          id: string
+          installation_free_year: boolean
+          payment_status: string
+          phone: string | null
+          renewal_at: string | null
+          representative_signature: Json | null
+          representative_signed_at: string | null
+          representative_user_id: string | null
+          serial_number: string | null
+          service_address: string
+          stripe_customer_id: string | null
+          stripe_session_id: string | null
+          stripe_subscription_id: string | null
+          subscription_status: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_expires_at: string
+          access_token_hash: string
+          agreement_version?: string
+          cancel_at_period_end?: boolean
+          checkout_ready?: boolean
+          created_at?: string
+          customer_name: string
+          customer_signature?: Json | null
+          customer_signed_at?: string | null
+          email: string
+          environment: string
+          equipment_model?: string | null
+          id?: string
+          installation_free_year?: boolean
+          payment_status?: string
+          phone?: string | null
+          renewal_at?: string | null
+          representative_signature?: Json | null
+          representative_signed_at?: string | null
+          representative_user_id?: string | null
+          serial_number?: string | null
+          service_address: string
+          stripe_customer_id?: string | null
+          stripe_session_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_expires_at?: string
+          access_token_hash?: string
+          agreement_version?: string
+          cancel_at_period_end?: boolean
+          checkout_ready?: boolean
+          created_at?: string
+          customer_name?: string
+          customer_signature?: Json | null
+          customer_signed_at?: string | null
+          email?: string
+          environment?: string
+          equipment_model?: string | null
+          id?: string
+          installation_free_year?: boolean
+          payment_status?: string
+          phone?: string | null
+          renewal_at?: string | null
+          representative_signature?: Json | null
+          representative_signed_at?: string | null
+          representative_user_id?: string | null
+          serial_number?: string | null
+          service_address?: string
+          stripe_customer_id?: string | null
+          stripe_session_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      membership_installation_invites: {
+        Row: {
+          created_at: string
+          created_by: string
+          email: string
+          enrollment_id: string | null
+          environment: string
+          expires_at: string
+          id: string
+          service_address: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          email: string
+          enrollment_id?: string | null
+          environment: string
+          expires_at: string
+          id?: string
+          service_address: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          email?: string
+          enrollment_id?: string | null
+          environment?: string
+          expires_at?: string
+          id?: string
+          service_address?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_installation_invites_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "membership_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memberships: {
         Row: {
           amount_paid: number | null

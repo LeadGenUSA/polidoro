@@ -1,0 +1,10 @@
+import {describe,it,expect} from 'vitest';
+import {firstYearCents,MEMBERSHIP_PRICE,readyToSign,validSignature} from '../../supabase/functions/_shared/membership-rules';
+describe('membership billing and signing rules',()=>{
+ it('charges 275 dollars for ordinary first-year enrollment',()=>expect(firstYearCents(false)).toBe(27500));
+ it('keeps a free first year for verified new installations',()=>expect(firstYearCents(true)).toBe(0));
+ it('renews annually at 325 dollars with a 50 dollar first-year reduction',()=>{expect(MEMBERSHIP_PRICE.annual).toBe(32500);expect(MEMBERSHIP_PRICE.annual-MEMBERSHIP_PRICE.discount).toBe(27500);});
+ it('does not allow signing an unpaid checkout',()=>expect(readyToSign('unpaid','active')).toBe(false));
+ it('allows paid or verified free-year active enrollment signing',()=>{expect(readyToSign('paid','active')).toBe(true);expect(readyToSign('no_payment_required','trialing')).toBe(true);expect(readyToSign('paid','incomplete')).toBe(false);});
+ it('requires a typed name, consent and an actual drawn signature',()=>{const strokes=[[[10,20],[20,30],[30,20],[40,30],[50,20]]];expect(validSignature({name:'Customer',consent:true,strokes})).toBe(true);expect(validSignature({name:'',consent:true,strokes})).toBe(false);expect(validSignature({name:'Customer',consent:true,strokes:[[[10,10],[10,10],[10,10],[10,10],[10,10]]]})).toBe(false);});
+});

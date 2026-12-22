@@ -1,0 +1,2 @@
+import { membershipEnvironment } from '@/lib/stripe';
+export function PaymentTestModeBanner(){const env=membershipEnvironment();if(env==='live')return null;return <div role="status" className="border border-secondary/40 bg-secondary/10 p-3 text-center text-sm text-foreground">{env==='sandbox'?'Test enrollment only — no real money is charged.':'Online enrollment is not open yet. Call 631-361-9500 for assistance.'}</div>;}

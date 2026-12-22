@@ -43,6 +43,13 @@
       "when": 1797369891336,
       "tag": "0005_create_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797960772567,
+      "tag": "0006_membership_enrollment_signatures",
+      "breakpoints": true
     }
   ]
 }

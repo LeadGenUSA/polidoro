@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { MembershipEnrollment } from '@/components/MembershipEnrollment';
+import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard, Smartphone } from 'lucide-react';
@@ -12,7 +14,7 @@ const ComingSoonBadge = ({ className = '' }: { className?: string }) => (
   <span
     className={`inline-block rounded-full border border-secondary/40 bg-secondary/20 px-4 py-1 text-xs font-bold uppercase tracking-wide text-secondary ${className}`}
   >
-    Coming Soon
+    Test Enrollment
   </span>
 );
 
@@ -38,7 +40,7 @@ const NavienCareMembership = () => (
   <>
     <SEO
       title="Navien Care Membership | Big City Plumbing and Heating"
-      description="Protect your Navien system with annual descaling, diagnostics and priority service. Join for $275 your first year and save $50."
+      description="Protect your Navien system with annual descaling, diagnostics and priority service. Join for $275 the first year, then $325 annually. Verified new installations receive their first year free."
       canonical="/navien-care-membership"
       schemaJson={schema}
     />
@@ -53,11 +55,12 @@ const NavienCareMembership = () => (
         </p>
         <p className="mt-3 text-primary-foreground/90">Professional maintenance from Navien-certified technicians</p>
         <p className="mt-4 text-sm text-primary-foreground/80">
-          Enrollment opening soon — call (631) 361-9500 for details.
+          Test enrollment is available below. Call (631) 361-9500 for assistance.
         </p>
       </div>
     </section>
 
+    <PaymentTestModeBanner />
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4 lg:px-8 max-w-3xl text-center">
         <p className="text-lg text-foreground leading-relaxed">
@@ -81,20 +84,21 @@ const NavienCareMembership = () => (
         </div>
         <div className="rounded-2xl border-2 border-secondary bg-card p-8 shadow-card text-center">
           <span className="inline-block bg-secondary text-secondary-foreground text-sm font-bold px-4 py-1 rounded-full mb-4">
-            Coming Soon — Save ${MEMBERSHIP_PRICING.savings}
+            Save ${MEMBERSHIP_PRICING.savings}
           </span>
           <p className="text-muted-foreground">
             Regular annual membership: <span className="line-through">${MEMBERSHIP_PRICING.regular}</span>
           </p>
           <p className="text-6xl font-bold text-primary my-3">${MEMBERSHIP_PRICING.intro}</p>
-          <p className="text-muted-foreground mb-6">Introductory first-year price</p>
+          <p className="text-muted-foreground mb-6">First year; then $325 automatically each year until cancellation. Applicable tax is additional.</p>
           <p className="text-foreground mb-6">
             Join now for our introductory first-year price of ${MEMBERSHIP_PRICING.intro} — that&apos;s ${MEMBERSHIP_PRICING.savings} off the
             regular annual price of ${MEMBERSHIP_PRICING.regular}.
           </p>
+          <p className="text-sm mb-6">New installations retain a free first year after staff verifies eligibility. Call for your private invitation.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild size="lg" variant="secondary">
-              <a href="tel:6313619500"><Phone className="w-4 h-4 mr-2" />(631) 361-9500</a>
+              <a href="#enroll">Start Test Enrollment</a>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/contact-us">Request Info</Link>
@@ -154,10 +158,11 @@ const NavienCareMembership = () => (
         <p className="text-xs text-primary-foreground/70 mt-6 max-w-2xl mx-auto">
           Service procedures vary by system model and condition; repairs and replacement parts are additional.
           Member discounts on eligible repairs and services are quoted with estimates; there is no fixed repair price list.
-          Introductory pricing applies to the first year. Ask us about membership details and renewal terms.
+          Introductory pricing applies to the first year; annual renewals are $325 until cancellation. New installations receive their first year free after staff verification.
         </p>
       </div>
     </section>
+    <MembershipEnrollment />
     <Footer />
   </>
 );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MembershipPaymentRecords } from './MembershipPaymentRecords';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -68,6 +69,7 @@ export function MembershipsManager() {
     setParams(previous => { previous.set('memberPage', String(next)); return previous; });
   }
   return <section aria-label="Membership management" className="space-y-6">
+    <MembershipPaymentRecords />
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h2 className="font-heading text-2xl font-bold">Memberships</h2>
         <p className="text-muted-foreground">Staff-managed Navien Care membership records. Adding a record does not charge the customer.</p>

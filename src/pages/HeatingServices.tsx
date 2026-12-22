@@ -173,10 +173,10 @@ const HeatingServices = () => {
           <div className="rounded-2xl border-2 border-secondary p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
               <span className="inline-block rounded-full bg-secondary/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-secondary">
-                Coming Soon
+                Test Enrollment
               </span>
               <h2 className="mt-3 text-2xl font-bold text-foreground">Navien Care Membership</h2>
-              <p className="text-muted-foreground">Coming soon: annual descaling, diagnostics and priority service. Join for $275 your first year and save $50.</p>
+              <p className="text-muted-foreground">Annual descaling, diagnostics and priority service. Test enrollment: $275 first year, then $325 annually. Verified new installations receive their first year free.</p>
             </div>
             <Button asChild size="lg" variant="secondary"><Link to="/navien-care-membership">Learn More</Link></Button>
           </div>
