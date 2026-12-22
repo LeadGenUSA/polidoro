@@ -1,10 +1,10 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.25.76';
 import { createStripeClient } from '../_shared/stripe.ts';
-import { db, checked, hash, expiry, newToken, requireAdmin, enrollmentByToken, reconcileSession, reconcileSubscription, signAgreement, emailSigningLink, emailDocument, queueEmail, sendPending } from '../_shared/membership-service.ts';
+import { db, checked, hash, emailOrigin, expiry, newToken, requireAdmin, enrollmentByToken, reconcileSession, reconcileSubscription, signAgreement, emailSigningLink, emailDocument, queueEmail, sendPending } from '../_shared/membership-service.ts';
 import { readyToSign } from '../_shared/membership-rules.ts';
 import { verifyTurnstile } from '../_shared/verify-turnstile.ts';
-const bodySchema=z.object({action:z.enum(['checkout','status','sign','portal','invite','renew-link','countersign','retry-email','admin-document','setup-test-tax']),environment:z.enum(['sandbox','live']),token:z.string().regex(/^[a-f0-9]{64}$/).optional(),id:z.string().uuid().optional(),origin:z.string().url(),turnstileToken:z.string().max(4096).optional(),inviteToken:z.string().regex(/^[a-f0-9]{64}$/).optional(),customer:z.object({customer_name:z.string().trim().min(1).max(120),email:z.string().trim().email().max(254),phone:z.string().max(50),service_address:z.string().trim().min(1).max(250),equipment_model:z.string().max(120),serial_number:z.string().max(120)}).optional(),signature:z.object({name:z.string().trim().min(1).max(120),consent:z.literal(true),strokes:z.array(z.array(z.tuple([z.number().min(0).max(600),z.number().min(0).max(180)])).max(2000)).max(100)}).optional()});
+const bodySchema=z.object({action:z.enum(['checkout','status','sign','portal','cancel-renewal','invite','renew-link','countersign','retry-email','admin-document','setup-test-tax']),environment:z.enum(['sandbox','live']),token:z.string().regex(/^[a-f0-9]{64}$/).optional(),id:z.string().uuid().optional(),origin:z.string().url(),turnstileToken:z.string().max(4096).optional(),inviteToken:z.string().regex(/^[a-f0-9]{64}$/).optional(),customer:z.object({customer_name:z.string().trim().min(1).max(120),email:z.string().trim().email().max(254),phone:z.string().max(50),service_address:z.string().trim().min(1).max(250),equipment_model:z.string().max(120),serial_number:z.string().max(120)}).optional(),signature:z.object({name:z.string().trim().min(1).max(120),consent:z.literal(true),strokes:z.array(z.array(z.tuple([z.number().min(0).max(600),z.number().min(0).max(180)])).max(2000)).max(100)}).optional()});
 function allowedOrigin(origin:string){const u=new URL(origin);if(u.origin!==origin)throw new Error('Invalid return address');if(u.hostname==='localhost'&&u.port==='8080')return origin;if(['polidoro.lovable.app','bigcityplumbing.com','www.bigcityplumbing.com'].includes(u.hostname))return origin;if(u.hostname==='id-preview--38c3ccb5-f038-41b6-b81f-021ebe70c585.lovable.app')return origin;throw new Error('Invalid return address');}
 async function result(body:any){
  const docs=checked(await db().from('membership_agreement_documents').select('stage,storage_path').eq('enrollment_id',body.id));
@@ -65,8 +65,11 @@ Deno.serve(async req=>{
   if(input.action==='admin-document')return reply(await result(row));
   if(row.stripe_session_id){await reconcileSession(row.stripe_session_id,env);row=checked(await db().from('membership_enrollments').select('*').eq('id',row.id).single());}
   if(input.action==='status'){
-   if(readyToSign(row.payment_status,row.subscription_status)&&input.token){await emailSigningLink(row,input.token,origin);for(const recipient of ['mike@bigcityplumbing.com','diane@bigcityplumbing.com','info@bigcityplumbing.com'])await queueEmail(row,'enrolled-staff',recipient,`<p>A Navien membership enrollment is confirmed. Review payment and signature status in <a href="${origin}/admin">Memberships</a>.</p>`);await sendPending(row);}
+   if(readyToSign(row.payment_status,row.subscription_status)&&input.token){await emailSigningLink(row,input.token,origin);for(const recipient of ['mike@bigcityplumbing.com','diane@bigcityplumbing.com','info@bigcityplumbing.com'])await queueEmail(row,'enrolled-staff',recipient,`<p>A Navien membership enrollment is confirmed. Review payment and signature status in <a href="${emailOrigin(origin)}/admin">Memberships</a>.</p>`);await sendPending(row);}
    return reply(await result(row));
+  }
+  if(input.action==='cancel-renewal'){
+   if(!row.stripe_subscription_id)throw new Error('No confirmed subscription found');await createStripeClient(env).subscriptions.update(row.stripe_subscription_id,{cancel_at_period_end:true});await reconcileSubscription(row.stripe_subscription_id,env);return reply(await result(checked(await db().from('membership_enrollments').select('*').eq('id',row.id).single())));
   }
   if(input.action==='portal'){
    if(!row.stripe_customer_id||!row.stripe_subscription_id)throw new Error('No confirmed subscription found');const stripe=createStripeClient(env);

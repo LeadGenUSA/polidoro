@@ -8,6 +8,7 @@ export function db() { return createClient(Deno.env.get('SUPABASE_URL')!, Deno.e
 export function checked<T extends { error: any; data: any }>(r: T): T['data'] { if (r.error) throw new Error('Unable to save membership information'); return r.data; }
 export async function hash(value: string | Uint8Array) { const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value; return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join(''); }
 export function newToken() { return Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+export function emailOrigin(origin: string) { return origin === 'http://localhost:8080' ? 'https://id-preview--38c3ccb5-f038-41b6-b81f-021ebe70c585.lovable.app' : origin; }
 export const expiry = () => new Date(Date.now()+30*86400000).toISOString();
 export async function requireAdmin(req: Request) {
  const token=req.headers.get('Authorization')?.replace(/^Bearer /,''); if (!token) throw new Error('Administrator sign-in required');
@@ -90,10 +91,12 @@ export async function sendPending(row:any) {
  }
 }
 export async function emailSigningLink(row:any, token:string, origin:string, kind='signing-link', enqueueOnly=false) {
+ origin=emailOrigin(origin);
  const link=`${origin}/membership-agreement?token=${token}&env=${row.environment}`;
  await queueEmail(row,kind,row.email,`<p>Hello ${escape(row.customer_name)},</p><p>Please review and sign your Navien maintenance agreement. Your private link expires in 30 days.</p><p><a href="${escape(link)}">Review and sign your agreement</a></p><p>Call 631-361-9500 for assistance.</p>`); if(!enqueueOnly) await sendPending(row);
 }
 export async function emailDocument(row:any, stage:string, token:string | undefined, origin:string) {
+ origin=emailOrigin(origin);
  const link=token?`${origin}/membership-agreement?token=${token}&env=${row.environment}`:null;
  await queueEmail(row,`${stage}-signed`,row.email,`<p>Hello ${escape(row.customer_name)},</p><p>${stage==='executed'?'Both parties have signed your maintenance agreement.':'Your customer signature is saved. Company countersignature is pending.'}</p>${link?`<p><a href="${escape(link)}">View and download your signed copy</a></p>`:'<p>Use your private agreement link to download the signed copy, or contact our office.</p>'}<p>Call 631-361-9500 for assistance.</p>`);
  for(const recipient of ['mike@bigcityplumbing.com','diane@bigcityplumbing.com','info@bigcityplumbing.com']) await queueEmail(row,`${stage}-staff`,recipient,`<p>Navien membership for ${escape(row.customer_name)}: ${stage==='executed'?'fully signed':'customer signed, awaiting company countersignature'}.</p><p><a href="${origin}/admin">View Memberships in the admin area</a></p>`);

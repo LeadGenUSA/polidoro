@@ -17,3 +17,7 @@ export function validSignature(s: Signature) {
   }
   return count >= 5 && count <= 12000 && distance > 15;
 }
+
+export function invoicePaymentStatus(paid: boolean, freeInstallation: boolean, amountPaid: number, subscriptionStatus: string | null) {
+ return paid ? (freeInstallation && amountPaid === 0 && subscriptionStatus === 'trialing' ? 'no_payment_required' : 'paid') : 'failed';
+}

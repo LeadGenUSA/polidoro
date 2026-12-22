@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { verifyWebhook,createStripeClient } from '../_shared/stripe.ts';
+import {invoicePaymentStatus} from '../_shared/membership-rules.ts';
 import {db,checked,reconcileSession,reconcileSubscription,queueEmail,sendPending} from '../_shared/membership-service.ts';
 Deno.serve(async req=>{
  const reply=(data:any,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
@@ -13,7 +14,7 @@ Deno.serve(async req=>{
   if(['invoice.paid','invoice.payment_failed'].includes(event.type)){
    const sub=object.parent?.subscription_details?.subscription || object.subscription;
    if(sub){await reconcileSubscription(typeof sub==='string'?sub:sub.id,env);const row=checked(await db().from('membership_enrollments').select('*').eq('stripe_subscription_id',typeof sub==='string'?sub:sub.id).eq('environment',env).maybeSingle());
-    if(row){checked(await db().from('membership_enrollments').update({payment_status:event.type==='invoice.paid'?'paid':'failed'}).eq('id',row.id).eq('environment',env));}
+    if(row){checked(await db().from('membership_enrollments').update({payment_status:invoicePaymentStatus(event.type==='invoice.paid',row.installation_free_year,object.amount_paid,row.subscription_status)}).eq('id',row.id).eq('environment',env));}
    }
   }
   if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded'){
