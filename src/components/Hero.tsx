@@ -204,8 +204,8 @@ const Hero = () => {
                 <span className="text-sm font-bold tracking-wide text-secondary">NAVIEN CARE MEMBERSHIP</span>
                 <span className="rounded-full bg-secondary text-secondary-foreground px-3 py-1 text-xs font-bold whitespace-nowrap">Save $50</span>
               </div>
-              <h2 className="font-heading text-2xl font-bold mb-2">Care for your Navien. Join for $275.</h2>
-              <p className="text-sm text-primary-foreground/90 mb-4">Annual maintenance, diagnostics and priority service for your Navien system.</p>
+              <h2 className="font-heading text-2xl font-bold mb-2">Care for your Navien. Join for only $275.</h2>
+              <p className="text-sm text-primary-foreground/90 mb-4">Annual maintenance, diagnostics and priority service — plus the proof of professional maintenance your Navien manufacturer warranty requires.</p>
               <Button variant="hero" className="group w-full sm:w-auto" asChild>
                 <Link to="/navien-care-membership">
                   Join Navien Care Membership
