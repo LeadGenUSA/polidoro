@@ -1,5 +1,9 @@
-import {useMemo, useState} from 'react';
-import {useSearchParams} from 'react-router-dom';
+import {useState} from 'react';
+import {useSearchParams, Link} from 'react-router-dom';
+import type {Tables} from '@/integrations/supabase/types';
+import {membershipSearch} from '@/lib/membership';
+import {Badge} from '@/components/ui/badge';
+import type {PostgrestFilterBuilder} from '@supabase/postgrest-js';
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query';
 import {supabase} from '@/integrations/supabase/client';
 import {membershipEnvironment} from '@/lib/stripe';
@@ -14,6 +18,10 @@ import {toast} from 'sonner';
 
 type Enrollment = {
   id:string;
+  created_at:string;
+  phone:string|null;
+  equipment_model:string|null;
+  serial_number:string|null;
   customer_name:string;
   email:string;
   service_address:string;
@@ -27,7 +35,8 @@ type Enrollment = {
 };
 
 const PAGE_SIZE = 25;
-const FETCH_CAP = 500;
+type ManualMembership = Tables<'memberships'>;
+type ListRow = {source:'manual'; record:ManualMembership} | {source:'online'; record:Enrollment};
 
 const EMAIL_LABELS:Record<string,string> = {
   'signing-link':'Private signing link sent to the customer',
@@ -66,23 +75,12 @@ const STATUS_OPTIONS = [
   {value:'unpaid', label:'Not paid yet'},
 ];
 
-function matchesStatus(row:Enrollment, status:string){
-  switch(status){
-    case 'awaiting-customer': return !row.customer_signed_at;
-    case 'awaiting-company': return !!row.customer_signed_at && !row.representative_signed_at;
-    case 'fully-signed': return !!row.representative_signed_at;
-    case 'paid': return row.payment_status==='paid';
-    case 'free-year': return row.installation_free_year;
-    case 'unpaid': return row.payment_status==='pending';
-    default: return true;
-  }
-}
-
-export function MembershipPaymentRecords(){
+export function MembershipPaymentRecords({onEditManual,onAddManual}:{onEditManual:(member:ManualMembership)=>void;onAddManual:()=>void}){
   const [params,setParams]=useSearchParams();
   const env=membershipEnvironment();
   const search=params.get('enrollmentSearch')||'';
   const status=params.get('enrollmentStatus')||'all';
+  const source=params.get('membershipSource')||'all';
   const currentPage=Math.max(0,Number(params.get('enrollmentPage'))||0);
   const [selected,setSelected]=useState<string|null>(null);
   const [name,setName]=useState('');
@@ -94,23 +92,45 @@ export function MembershipPaymentRecords(){
   const client=useQueryClient();
 
   const query=useQuery({
-    queryKey:['membership-payments-admin',env],
-    enabled:!!env,
+    queryKey:['membership-payments-admin',env,search,status,source,currentPage],
     queryFn:async()=>{
-      const rows:Enrollment[]=[];
-      while(rows.length<FETCH_CAP){
-        const result=await supabase.from('membership_enrollments')
-          .select('id,customer_name,email,service_address,installation_free_year,payment_status,subscription_status,renewal_at,cancel_at_period_end,customer_signed_at,representative_signed_at')
-          .eq('environment',env!)
-          .order('created_at',{ascending:false})
-          .order('id')
-          .range(rows.length,rows.length+FETCH_CAP-1);
-        if(result.error)throw result.error;
-        if(!result.data.length)break;
-        rows.push(...result.data);
-        if(result.data.length<FETCH_CAP)break;
+      const term=membershipSearch(search);
+      const limit=(currentPage+1)*PAGE_SIZE;
+      async function load(kind:'manual'|'online'){
+        const rows:ListRow[]=[];
+        if(source!=='all' && source!==kind)return {rows,count:0};
+        if(kind==='online' && !env)return {rows,count:0};
+        if(kind==='manual' && ['awaiting-customer','awaiting-company','fully-signed','free-year'].includes(status))return {rows,count:0};
+        let count=0;
+        while(rows.length<limit){
+          let request:PostgrestFilterBuilder<any,any,any,any>=kind==='manual'
+            ? supabase.from('memberships').select('*',{count:'exact'})
+            : supabase.from('membership_enrollments').select('id,created_at,customer_name,email,phone,service_address,equipment_model,serial_number,installation_free_year,payment_status,subscription_status,renewal_at,cancel_at_period_end,customer_signed_at,representative_signed_at',{count:'exact'}).eq('environment',env!);
+          request=request.order('created_at',{ascending:false}).order('id',{ascending:false}).range(rows.length,limit-1);
+          if(term)request=request.or(['customer_name','email','phone','service_address','equipment_model','serial_number',...(kind==='manual'?['notes']:[])].map(key=>`${key}.ilike.%${term}%`).join(','));
+          if(kind==='online'){
+            if(status==='awaiting-customer')request=request.is('customer_signed_at',null);
+            if(status==='awaiting-company')request=request.not('customer_signed_at','is',null).is('representative_signed_at',null);
+            if(status==='fully-signed')request=request.not('representative_signed_at','is',null);
+            if(status==='paid')request=request.eq('payment_status','paid');
+            if(status==='free-year')request=request.eq('installation_free_year',true);
+            if(status==='unpaid')request=request.eq('payment_status','pending');
+          }else{
+            if(status==='paid')request=request.gt('amount_paid',0);
+            if(status==='unpaid')request=request.eq('amount_paid',0);
+          }
+          const result=await request;
+          if(result.error)throw result.error;
+          count=result.count||0;
+          if(!result.data.length)break;
+          rows.push(...result.data.map(record=>({source:kind,record}) as ListRow));
+          if(rows.length>=count)break;
+        }
+        return {rows,count};
       }
-      return rows;
+      const [manual,online]=await Promise.all([load('manual'),load('online')]);
+      const rows=[...manual.rows,...online.rows].sort((a,b)=>b.record.created_at.localeCompare(a.record.created_at)||b.record.id.localeCompare(a.record.id)||a.source.localeCompare(b.source));
+      return {rows:rows.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE),count:manual.count+online.count};
     },
   });
 
@@ -147,39 +167,32 @@ export function MembershipPaymentRecords(){
     onError:(e:Error)=>toast.error(e.message),
   });
 
-  const filtered=useMemo(()=>{
-    const term=search.trim().toLowerCase();
-    return (query.data||[]).filter(row=>{
-      if(term && !`${row.customer_name} ${row.email} ${row.service_address}`.toLowerCase().includes(term))return false;
-      return matchesStatus(row,status);
-    });
-  },[query.data,search,status]);
-
-  const pageCount=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
-  const page=Math.min(currentPage,pageCount-1);
-  const visible=filtered.slice(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE);
+  const pageCount=Math.max(1,Math.ceil((query.data?.count||0)/PAGE_SIZE));
+  const page=currentPage;
+  const visible=query.data?.rows||[];
 
   function updateParams(mutate:(next:URLSearchParams)=>void){
     setParams(previous=>{const next=new URLSearchParams(previous);mutate(next);return next;});
   }
 
-  if(!env)return null;
 
-  return <section aria-label="Payment enrollments" className="border rounded-xl p-5 space-y-5">
+  return <section aria-label="Combined membership list" className="border rounded-xl p-5 space-y-5">
     <div className="flex flex-wrap justify-between gap-3">
       <div>
-        <h2 className="font-bold text-2xl">Payment enrollments — {env==='sandbox'?'test':'live'}</h2>
-        <p className="text-muted-foreground">Verified checkout records and signed agreements. Manual records below never charge a customer.</p>
+        <h2 className="font-bold text-2xl">Memberships</h2>
+        <p className="text-muted-foreground">Manual staff records and online signups in one list. Manual entry never charges a customer. Online signups shown here are {env==='sandbox'?'test':'live'} records.</p>
       </div>
-      <Button variant="secondary" onClick={()=>{setSelected(null);setLink('');setInviteOpen(true);}}>Invite new installation</Button>
+      <div className="flex flex-wrap gap-2"><Button onClick={onAddManual}>Add Membership</Button><Button variant="secondary" disabled={!env} onClick={()=>{setSelected(null);setLink('');setInviteOpen(true);}}>Invite new installation</Button></div>
     </div>
 
-    <div className="grid sm:grid-cols-[1fr_220px] gap-4">
+    <Link to="/navien-care-membership" className="text-primary underline text-sm">View membership page</Link>
+    <div className="grid lg:grid-cols-[1fr_180px_220px] gap-4">
       <div>
-        <Label htmlFor="enrollment-search">Search enrollments</Label>
-        <Input id="enrollment-search" placeholder="Search name, email, or service address…" value={search}
+        <Label htmlFor="enrollment-search">Search memberships</Label>
+        <Input id="enrollment-search" placeholder="Search name, contact, address, equipment or notes…" value={search}
           onChange={event=>updateParams(next=>{next.set('enrollmentSearch',event.target.value);next.delete('enrollmentPage');})}/>
       </div>
+      <div><Label htmlFor="membership-source">Source</Label><Select value={source} onValueChange={value=>updateParams(next=>{next.set('membershipSource',value);next.delete('enrollmentPage');})}><SelectTrigger id="membership-source"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">All sources</SelectItem><SelectItem value="manual">Manual</SelectItem><SelectItem value="online">Online</SelectItem></SelectContent></Select></div>
       <div>
         <Label htmlFor="enrollment-status">Status</Label>
         <Select value={status} onValueChange={value=>updateParams(next=>{next.set('enrollmentStatus',value);next.delete('enrollmentPage');})}>
@@ -189,30 +202,43 @@ export function MembershipPaymentRecords(){
       </div>
     </div>
 
-    {query.isLoading?<p role="status">Loading payment enrollments…</p>
-      :query.error?<p role="alert">Payment enrollments could not load.</p>
+    {query.isLoading?<p role="status">Loading memberships…</p>
+      :query.error?<p role="alert">Memberships could not load.</p>
       :<>
-        <p className="text-sm text-muted-foreground">{filtered.length} of {query.data?.length||0} payment enrollments</p>
-        {!filtered.length&&<p className="py-8 text-center text-muted-foreground">{search||status!=='all'?'No enrollments match this search or status.':'No payment enrollments yet.'}</p>}
-        {!!filtered.length&&<div className="overflow-x-auto border rounded-lg">
+        <p className="text-sm text-muted-foreground">{query.data?.count||0} matching membership records</p>
+        {!visible.length&&<p className="py-8 text-center text-muted-foreground">{search||status!=='all'||source!=='all'?'No memberships match these filters.':'No memberships yet.'}</p>}
+        {!!visible.length&&<div className="overflow-x-auto border rounded-lg">
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Source</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Service address</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Payment</TableHead>
                 <TableHead>Subscription</TableHead>
-                <TableHead>Next billing</TableHead>
+                <TableHead>Renewal / next billing</TableHead>
                 <TableHead>Signature</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {visible.map(row=><TableRow key={row.id}>
+              {visible.map(item=>item.source==='manual'?<TableRow key={`manual-${item.record.id}`}>
+                <TableCell><Badge variant="outline">Manual</Badge></TableCell>
+                <TableCell className="font-medium whitespace-nowrap">{item.record.customer_name}</TableCell>
+                <TableCell className="whitespace-nowrap">{item.record.email||'Not recorded'}{item.record.phone&&<div>{item.record.phone}</div>}</TableCell>
+                <TableCell>{item.record.service_address||'Not recorded'}</TableCell>
+                <TableCell className="whitespace-nowrap">Staff-entered membership</TableCell>
+                <TableCell className="whitespace-nowrap">{item.record.amount_paid==null?'Not recorded':`$${Number(item.record.amount_paid).toFixed(2)} recorded`}{item.record.payment_method&&<div>{item.record.payment_method}</div>}</TableCell>
+                <TableCell>No automatic billing</TableCell>
+                <TableCell className="whitespace-nowrap">{item.record.renewal_date||'Not recorded'}</TableCell>
+                <TableCell>Not an online agreement</TableCell>
+                <TableCell><Button variant="outline" size="sm" aria-label={`Edit membership for ${item.record.customer_name}`} onClick={()=>onEditManual(item.record)}>Edit manual record</Button></TableCell>
+              </TableRow>:(row=><TableRow key={`online-${row.id}`}>
+                <TableCell><Badge>Online</Badge></TableCell>
                 <TableCell className="font-medium whitespace-nowrap">{row.customer_name}</TableCell>
-                <TableCell className="whitespace-nowrap">{row.email}</TableCell>
+                <TableCell className="whitespace-nowrap">{row.email}{row.phone&&<div>{row.phone}</div>}</TableCell>
                 <TableCell className="min-w-[180px]">{row.service_address}</TableCell>
                 <TableCell className="whitespace-nowrap">{planLabel(row)}</TableCell>
                 <TableCell className="whitespace-nowrap">{paymentLabel(row)}</TableCell>
@@ -220,14 +246,14 @@ export function MembershipPaymentRecords(){
                 <TableCell className="whitespace-nowrap">{row.renewal_at?new Date(row.renewal_at).toLocaleDateString():'Pending'}</TableCell>
                 <TableCell className="whitespace-nowrap">{signatureLabel(row)}</TableCell>
                 <TableCell className="text-right"><Button variant="outline" size="sm" onClick={()=>{setSelected(row.id);setName('');setConsent(false);setStrokes([]);setLink('');}}>View agreement and delivery</Button></TableCell>
-              </TableRow>)}
+              </TableRow>)(item.record))}
             </TableBody>
           </Table>
         </div>}
         <div className="flex items-center justify-between">
-          <Button variant="outline" disabled={page===0} onClick={()=>updateParams(next=>{next.set('enrollmentPage',String(page-1));})}>Previous enrollments</Button>
+          <Button variant="outline" disabled={page===0} onClick={()=>updateParams(next=>{next.set('enrollmentPage',String(page-1));})}>Previous memberships</Button>
           <span className="text-sm">Page {page+1} of {pageCount}</span>
-          <Button variant="outline" disabled={page+1>=pageCount} onClick={()=>updateParams(next=>{next.set('enrollmentPage',String(page+1));})}>Next enrollments</Button>
+          <Button variant="outline" disabled={page+1>=pageCount} onClick={()=>updateParams(next=>{next.set('enrollmentPage',String(page+1));})}>Next memberships</Button>
         </div>
       </>}
 
