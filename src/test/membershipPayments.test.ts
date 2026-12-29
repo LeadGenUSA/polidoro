@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
-import {firstYearCents,MEMBERSHIP_PRICE,readyToSign,validSignature,invoicePaymentStatus} from '../../supabase/functions/_shared/membership-rules';
+import {firstYearCents,MEMBERSHIP_PRICE,readyToSign,validSignature,invoicePaymentStatus,agreementVersionForEnrollment,isReviewedInstallationAgreement,LEGACY_AGREEMENT_VERSION,REVIEWED_INSTALLATION_AGREEMENT_VERSION} from '../../supabase/functions/_shared/membership-rules';
 describe('membership billing and signing rules',()=>{
+ it('uses the reviewed 2027 agreement only for new verified installation enrollments',()=>{expect(agreementVersionForEnrollment(true)).toBe(REVIEWED_INSTALLATION_AGREEMENT_VERSION);expect(agreementVersionForEnrollment(false)).toBe(LEGACY_AGREEMENT_VERSION);expect(isReviewedInstallationAgreement(REVIEWED_INSTALLATION_AGREEMENT_VERSION)).toBe(true);expect(isReviewedInstallationAgreement(LEGACY_AGREEMENT_VERSION)).toBe(false);});
  it('charges 275 dollars for ordinary first-year enrollment',()=>expect(firstYearCents(false)).toBe(27500));
  it('keeps a free first year for verified new installations',()=>expect(firstYearCents(true)).toBe(0));
  it('renews annually at 325 dollars with a 50 dollar first-year reduction',()=>{expect(MEMBERSHIP_PRICE.annual).toBe(32500);expect(MEMBERSHIP_PRICE.annual-MEMBERSHIP_PRICE.discount).toBe(27500);});

@@ -1,9 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
 import { createStripeClient, type StripeEnv } from './stripe.ts';
-import { validSignature, type Signature } from './membership-rules.ts';
+import { validSignature, type Signature, isReviewedInstallationAgreement } from './membership-rules.ts';
 import paidTemplate from './maintenance-paid.pdf.asset.json' with { type: 'json' };
 import installationTemplate from './maintenance-installation.pdf.asset.json' with { type: 'json' };
+import reviewedInstallationTemplate from './maintenance-installation-2027.pdf.asset.json' with { type: 'json' };
 export function db() { return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!); }
 export function checked<T extends { error: any; data: any }>(r: T): T['data'] { if (r.error) throw new Error('Unable to save membership information'); return r.data; }
 export async function hash(value: string | Uint8Array) { const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value; return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join(''); }
@@ -38,22 +39,42 @@ export async function reconcileSession(sessionId: string, env: StripeEnv) {
 const ascii=(s:string)=>s.normalize('NFKD').replace(/[^\x20-\x7E\n]/g,'');
 const escape=(s:string)=>ascii(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export async function renderAgreement(row: any, stage: string) {
- const pointer=row.installation_free_year?installationTemplate:paidTemplate;
+ const reviewedInstallation=isReviewedInstallationAgreement(row.agreement_version);
+ const pointer=reviewedInstallation?reviewedInstallationTemplate:row.installation_free_year?installationTemplate:paidTemplate;
  const response=await fetch(`https://polidoro.lovable.app${pointer.url}`); if(!response.ok) throw new Error('Agreement template could not load');
  const pdf=await PDFDocument.load(await response.arrayBuffer()); const font=await pdf.embedFont(StandardFonts.Helvetica);
- const p=pdf.getPage(0);
- const write=(text:string,x:number,y:number,width:number)=>{ const value=ascii(text || ''); let size=10; while(font.widthOfTextAtSize(value,size)>width && size>6) size-=.25; p.drawText(value,{x,y,size,font}); };
- write(row.customer_name,155,582,320); write(row.service_address,120,552,355);write(row.phone,110,522,80);write(row.email,345,522,150);write(row.equipment_model,110,492,90);write(row.serial_number,350,492,130);
- // An audit page keeps electronic evidence away from the original paper signature areas.
- const paper=pdf.getPage(1);
- paper.drawText('See electronic signature record on the following page.',{x:72,y:130,size:8,font});
+ const write=(page:any,text:string,x:number,y:number,width:number,size=9)=>{const value=ascii(text||'');while(font.widthOfTextAtSize(value,size)>width&&size>6)size-=.25;page.drawText(value,{x,y,size,font,color:reviewedInstallation?rgb(.06,.09,.16):rgb(0,0,0)});};
+ const drawSignature=(page:any,signature:Signature|undefined,x:number,y:number,width:number,height:number)=>{
+  if(!signature)return;
+  for(const stroke of signature.strokes)for(let i=1;i<stroke.length;i++)page.drawLine({start:{x:x+stroke[i-1][0]/600*width,y:y+height-stroke[i-1][1]/180*height},end:{x:x+stroke[i][0]/600*width,y:y+height-stroke[i][1]/180*height},thickness:1.1,color:rgb(.06,.09,.16)});
+ };
+ const shortDate=(value:string|null)=>value?new Date(value).toISOString().slice(0,10):'';
+ if(reviewedInstallation){
+  const paper=pdf.getPage(1);
+  write(paper,row.customer_name,128,324,96);write(paper,row.service_address,302,324,100);
+  write(paper,[row.equipment_model,row.serial_number].filter(Boolean).join(' / '),138,303,88);write(paper,shortDate(row.created_at),306,303,86);
+  if(row.customer_signature){
+   drawSignature(paper,row.customer_signature,139,282,140,14);write(paper,shortDate(row.customer_signed_at),323,283,70);
+   drawSignature(paper,row.customer_signature,139,211,140,14);write(paper,shortDate(row.customer_signed_at),323,212,70);
+  }
+  if(stage==='executed'&&row.representative_signature){
+   write(paper,row.representative_signature.name,145,171,140);write(paper,shortDate(row.representative_signed_at),324,171,70);
+   drawSignature(paper,row.representative_signature,159,148,220,14);
+  }
+  paper.drawText('Electronic signatures and timestamps are recorded on the following page.',{x:54,y:73,size:7,font,color:rgb(.06,.09,.16)});
+ }else{
+  const p=pdf.getPage(0);
+  write(p,row.customer_name,155,582,320,10);write(p,row.service_address,120,552,355,10);write(p,row.phone,110,522,80,10);write(p,row.email,345,522,150,10);write(p,row.equipment_model,110,492,90,10);write(p,row.serial_number,350,492,130,10);
+  // An audit page keeps electronic evidence away from the original paper signature areas.
+  pdf.getPage(1).drawText('See electronic signature record on the following page.',{x:72,y:130,size:8,font});
+ }
  const audit=pdf.addPage([612,792]); let y=750;
  const line=(text:string,size=11)=>{audit.drawText(ascii(text),{x:48,y,size,font});y-=22;};
  line('Maintenance Agreement - Electronic Signature Record',16);line(`Agreement version: ${row.agreement_version}`);line(`Enrollment: ${row.id}`);line(`Environment: ${row.environment==='sandbox'?'TEST - no real payment':'Live'}`);line(`First year: ${row.installation_free_year?'Free (verified new installation)':'$275.00'}`);line('Annual renewal: $325.00 plus applicable tax until cancellation.');line(`Next billing date: ${row.renewal_at?new Date(row.renewal_at).toISOString().slice(0,10):'Pending confirmation'}`);
  for(const [label,sig,date] of [['Customer',row.customer_signature,row.customer_signed_at],['Company representative',stage==='executed'?row.representative_signature:null,row.representative_signed_at]] as any[]) {
   line(label,13);
   if(!sig){line('Awaiting signature');y-=30;continue;}
-  line(`Typed name: ${sig.name}`);line(`Signed at (UTC): ${date}`);line('Consented to electronic signature and this agreement.');
+  line(`Typed name: ${sig.name}`);line(`Signed at (UTC): ${date}`);line(label==='Customer'&&reviewedInstallation?'Consented to electronic signing, this agreement and automatic annual renewal.':'Consented to electronic signature and this agreement.');
   const start=y; for(const stroke of sig.strokes) for(let i=1;i<stroke.length;i++) audit.drawLine({start:{x:48+stroke[i-1][0]*.65,y:start-stroke[i-1][1]*.65},end:{x:48+stroke[i][0]*.65,y:start-stroke[i][1]*.65},thickness:1.1,color:rgb(.06,.09,.16)}); y-=145;
  }
  line(stage==='executed'?'Both parties have signed.':'Customer signed; company countersignature is pending.');
