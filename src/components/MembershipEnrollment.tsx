@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AgreementPreview } from './AgreementPreview';
 import TurnstileWidget from './TurnstileWidget';
-import paid from '../../supabase/functions/_shared/maintenance-paid.pdf.asset.json';
+import paid from '../../supabase/functions/_shared/maintenance-paid-2027.pdf.asset.json';
 import reviewedInstallation from '../../supabase/functions/_shared/maintenance-installation-2027.pdf.asset.json';
 export function MembershipEnrollment(){
  const [params]=useSearchParams();const invite=params.get('installation_invite');const {isAdmin}=useAuth();const environment=membershipEnvironment();

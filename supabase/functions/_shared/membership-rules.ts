@@ -1,8 +1,10 @@
 export const MEMBERSHIP_PRICE = { annual: 32500, introductory: 27500, discount: 5000 };
 export const LEGACY_AGREEMENT_VERSION = '2026-12-22-rev3';
 export const REVIEWED_INSTALLATION_AGREEMENT_VERSION = '2027-new-installation-rev1';
-export function agreementVersionForEnrollment(verifiedInstallation: boolean) { return verifiedInstallation ? REVIEWED_INSTALLATION_AGREEMENT_VERSION : LEGACY_AGREEMENT_VERSION; }
+export const REVIEWED_PAID_AGREEMENT_VERSION = '2027-paid-membership-rev1';
+export function agreementVersionForEnrollment(verifiedInstallation: boolean) { return verifiedInstallation ? REVIEWED_INSTALLATION_AGREEMENT_VERSION : REVIEWED_PAID_AGREEMENT_VERSION; }
 export function isReviewedInstallationAgreement(version: string) { return version === REVIEWED_INSTALLATION_AGREEMENT_VERSION; }
+export function isReviewedAgreement(version: string) { return isReviewedInstallationAgreement(version) || version === REVIEWED_PAID_AGREEMENT_VERSION; }
 export function firstYearCents(verifiedInstallation: boolean) { return verifiedInstallation ? 0 : MEMBERSHIP_PRICE.introductory; }
 export function readyToSign(paymentStatus: string, subscriptionStatus: string | null) {
   return (paymentStatus === 'paid' || paymentStatus === 'no_payment_required') && ['active', 'trialing'].includes(subscriptionStatus || '');

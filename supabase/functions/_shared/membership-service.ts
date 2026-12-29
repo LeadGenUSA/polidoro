@@ -1,10 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
 import { createStripeClient, type StripeEnv } from './stripe.ts';
-import { validSignature, type Signature, isReviewedInstallationAgreement } from './membership-rules.ts';
+import { validSignature, type Signature, isReviewedInstallationAgreement, isReviewedAgreement, REVIEWED_PAID_AGREEMENT_VERSION } from './membership-rules.ts';
 import paidTemplate from './maintenance-paid.pdf.asset.json' with { type: 'json' };
 import installationTemplate from './maintenance-installation.pdf.asset.json' with { type: 'json' };
 import reviewedInstallationTemplate from './maintenance-installation-2027.pdf.asset.json' with { type: 'json' };
+import reviewedPaidTemplate from './maintenance-paid-2027.pdf.asset.json' with { type: 'json' };
 export function db() { return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!); }
 export function checked<T extends { error: any; data: any }>(r: T): T['data'] { if (r.error) throw new Error('Unable to save membership information'); return r.data; }
 export async function hash(value: string | Uint8Array) { const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value; return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join(''); }
@@ -40,16 +41,17 @@ const ascii=(s:string)=>s.normalize('NFKD').replace(/[^\x20-\x7E\n]/g,'');
 const escape=(s:string)=>ascii(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export async function renderAgreement(row: any, stage: string) {
  const reviewedInstallation=isReviewedInstallationAgreement(row.agreement_version);
- const pointer=reviewedInstallation?reviewedInstallationTemplate:row.installation_free_year?installationTemplate:paidTemplate;
+ const reviewed=isReviewedAgreement(row.agreement_version);
+ const pointer=reviewedInstallation?reviewedInstallationTemplate:row.agreement_version===REVIEWED_PAID_AGREEMENT_VERSION?reviewedPaidTemplate:row.installation_free_year?installationTemplate:paidTemplate;
  const response=await fetch(`https://polidoro.lovable.app${pointer.url}`); if(!response.ok) throw new Error('Agreement template could not load');
  const pdf=await PDFDocument.load(await response.arrayBuffer()); const font=await pdf.embedFont(StandardFonts.Helvetica);
- const write=(page:any,text:string,x:number,y:number,width:number,size=9)=>{const value=ascii(text||'');while(font.widthOfTextAtSize(value,size)>width&&size>6)size-=.25;page.drawText(value,{x,y,size,font,color:reviewedInstallation?rgb(.06,.09,.16):rgb(0,0,0)});};
+ const write=(page:any,text:string,x:number,y:number,width:number,size=9)=>{const value=ascii(text||'');while(font.widthOfTextAtSize(value,size)>width&&size>6)size-=.25;page.drawText(value,{x,y,size,font,color:reviewed?rgb(.06,.09,.16):rgb(0,0,0)});};
  const drawSignature=(page:any,signature:Signature|undefined,x:number,y:number,width:number,height:number)=>{
   if(!signature)return;
   for(const stroke of signature.strokes)for(let i=1;i<stroke.length;i++)page.drawLine({start:{x:x+stroke[i-1][0]/600*width,y:y+height-stroke[i-1][1]/180*height},end:{x:x+stroke[i][0]/600*width,y:y+height-stroke[i][1]/180*height},thickness:1.1,color:rgb(.06,.09,.16)});
  };
  const shortDate=(value:string|null)=>value?new Date(value).toISOString().slice(0,10):'';
- if(reviewedInstallation){
+ if(reviewed){
   const paper=pdf.getPage(1);
   write(paper,row.customer_name,128,324,96);write(paper,row.service_address,302,324,100);
   write(paper,[row.equipment_model,row.serial_number].filter(Boolean).join(' / '),138,303,88);write(paper,shortDate(row.created_at),306,303,86);
@@ -74,7 +76,7 @@ export async function renderAgreement(row: any, stage: string) {
  for(const [label,sig,date] of [['Customer',row.customer_signature,row.customer_signed_at],['Company representative',stage==='executed'?row.representative_signature:null,row.representative_signed_at]] as any[]) {
   line(label,13);
   if(!sig){line('Awaiting signature');y-=30;continue;}
-  line(`Typed name: ${sig.name}`);line(`Signed at (UTC): ${date}`);line(label==='Customer'&&reviewedInstallation?'Consented to electronic signing, this agreement and automatic annual renewal.':'Consented to electronic signature and this agreement.');
+  line(`Typed name: ${sig.name}`);line(`Signed at (UTC): ${date}`);line(label==='Customer'&&reviewed?'Consented to electronic signing, this agreement and automatic annual renewal.':'Consented to electronic signature and this agreement.');
   const start=y; for(const stroke of sig.strokes) for(let i=1;i<stroke.length;i++) audit.drawLine({start:{x:48+stroke[i-1][0]*.65,y:start-stroke[i-1][1]*.65},end:{x:48+stroke[i][0]*.65,y:start-stroke[i][1]*.65},thickness:1.1,color:rgb(.06,.09,.16)}); y-=145;
  }
  line(stage==='executed'?'Both parties have signed.':'Customer signed; company countersignature is pending.');
