@@ -89,8 +89,8 @@ const NavienCareMembership = () => (
                 received professional annual maintenance.
               </p>
               <p className="mt-4 font-semibold text-primary">
-                Your Navien Care Membership is the proof that keeps that warranty valid &mdash; every annual visit is documented,
-                so you can show Navien the maintenance your system required.
+                Your Navien Care Membership helps you keep up with professional annual maintenance and retain service records
+                to support a warranty claim. Coverage and maintenance requirements depend on your model and Navien&apos;s warranty terms; membership is not an insurance policy or a guarantee of warranty approval.
               </p>
             </div>
           </div>
