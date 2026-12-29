@@ -187,7 +187,7 @@ const Hero = () => {
             
           </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 mb-12">
+            <div className="flex flex-col sm:flex-row gap-4 mb-6">
               <Button variant="hero" size="xl" className="group" asChild>
                 <a href="#contact">
                   Get Free Estimate
@@ -197,6 +197,22 @@ const Hero = () => {
               <Button variant="heroOutline" size="xl" asChild>
                 <Link to="/services">View Our Services</Link>
               </Button>
+            </div>
+
+            <div className="rounded-2xl border border-secondary/60 bg-primary/80 p-5 mb-8 max-w-xl shadow-lg">
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <span className="text-sm font-bold tracking-wide text-secondary">NAVIEN CARE MEMBERSHIP</span>
+                <span className="rounded-full bg-secondary text-secondary-foreground px-3 py-1 text-xs font-bold whitespace-nowrap">Save $50</span>
+              </div>
+              <h2 className="font-heading text-2xl font-bold mb-2">Care for your Navien. Join for $275.</h2>
+              <p className="text-sm text-primary-foreground/90 mb-4">Annual maintenance, diagnostics and priority service for your Navien system.</p>
+              <Button variant="hero" className="group w-full sm:w-auto" asChild>
+                <Link to="/navien-care-membership">
+                  Join Navien Care Membership
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </Button>
+              <p className="text-xs text-primary-foreground/80 mt-3">$275 first year; then $325 automatically each year until cancellation. Applicable tax is additional.</p>
             </div>
             
             {/* Trust Badges */}
