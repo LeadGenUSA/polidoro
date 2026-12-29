@@ -5,7 +5,7 @@ import { MembershipEnrollment } from '@/components/MembershipEnrollment';
 import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
-import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard, Smartphone, ShieldCheck } from 'lucide-react';
+import { Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard, ShieldCheck } from 'lucide-react';
 import navienUnit from '@/assets/NFB-C-2021-small.png';
 
 export const MEMBERSHIP_PRICING = { regular: 325, intro: 275, savings: 50 };
@@ -148,42 +148,6 @@ const NavienCareMembership = () => (
       </div>
     </section>
 
-    <section className="py-16 bg-background">
-      <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
-        <div className="rounded-2xl border-2 border-secondary/40 bg-card p-8 shadow-card flex flex-col sm:flex-row gap-6 items-center text-center sm:text-left">
-          <Smartphone className="w-14 h-14 text-secondary shrink-0" />
-          <div>
-            <span className="inline-block bg-secondary text-secondary-foreground text-xs font-bold px-3 py-1 rounded-full mb-2">NEW!</span>
-            <h2 className="text-2xl font-bold text-foreground mb-2">Download Our Free App</h2>
-            <p className="text-muted-foreground">
-              Get access to helpful how-to videos, fun games, plumbing and heating tips, and a host of other exciting features, right from your phone!
-            </p>
-            <p className="mt-2 text-sm font-semibold text-secondary">App download links coming soon.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section className="hero-gradient py-16">
-      <div className="container mx-auto px-4 lg:px-8 text-center text-primary-foreground">
-        <EnrollingBadge className="mb-4" />
-        <h2 className="text-3xl font-bold mb-3">Ready to join?</h2>
-        <p className="mb-6">
-          Call (631) 361-9500 or visit bigcityplumbing.com. We&apos;d be happy to help you get started.
-        </p>
-        <Button asChild size="lg" variant="secondary">
-          <a href="tel:6313619500"><Phone className="w-4 h-4 mr-2" />Call (631) 361-9500</a>
-        </Button>
-        <p className="mt-8 text-primary-foreground/90 max-w-2xl mx-auto">
-          Thank you for choosing Big City Plumbing and Heating. We appreciate your business and look forward to taking care of your system.
-        </p>
-        <p className="text-xs text-primary-foreground/70 mt-6 max-w-2xl mx-auto">
-          Service procedures vary by system model and condition; repairs and replacement parts are additional.
-          Member discounts on eligible repairs and services are quoted with estimates; there is no fixed repair price list.
-          Introductory pricing applies to the first year; annual renewals are $325 until cancellation. New installations receive their first year free after staff verification.
-        </p>
-      </div>
-    </section>
     <MembershipEnrollment />
     <Footer />
   </>
