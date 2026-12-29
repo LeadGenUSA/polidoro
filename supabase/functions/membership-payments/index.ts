@@ -16,8 +16,6 @@ Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});if(req.method!=='POST')return reply({error:'Method not allowed'},405);
  try{
   const input=bodySchema.parse(await req.json());const env=input.environment;const origin=allowedOrigin(input.origin);
-  // Live enrollment deliberately remains closed until the owner approves the agreement and completes launch checks.
-  if(env==='live')throw new Error('Live membership enrollment is not open yet. Call 631-361-9500.');
   const adminActions=['invite','renew-link','countersign','retry-email','admin-document','setup-test-tax'];
   const admin=adminActions.includes(input.action)?await requireAdmin(req):null;
   if(input.action==='setup-test-tax'){

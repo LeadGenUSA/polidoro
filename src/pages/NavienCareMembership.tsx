@@ -5,16 +5,16 @@ import { MembershipEnrollment } from '@/components/MembershipEnrollment';
 import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
-import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard, Smartphone } from 'lucide-react';
+import { Phone, Droplets, Search, Wrench, CalendarClock, BadgePercent, Bell, BadgeCheck, CreditCard, Smartphone, ShieldCheck } from 'lucide-react';
 import navienUnit from '@/assets/NFB-C-2021-small.png';
 
 export const MEMBERSHIP_PRICING = { regular: 325, intro: 275, savings: 50 };
 
-const ComingSoonBadge = ({ className = '' }: { className?: string }) => (
+const EnrollingBadge = ({ className = '' }: { className?: string }) => (
   <span
     className={`inline-block rounded-full border border-secondary/40 bg-secondary/20 px-4 py-1 text-xs font-bold uppercase tracking-wide text-secondary ${className}`}
   >
-    Test Enrollment
+    Now Enrolling
   </span>
 );
 
@@ -48,14 +48,14 @@ const NavienCareMembership = () => (
 
     <section className="hero-gradient pt-32 pb-20 lg:pt-40 lg:pb-28">
       <div className="container mx-auto px-4 lg:px-8 text-primary-foreground text-center max-w-3xl">
-        <ComingSoonBadge className="mb-6" />
+        <EnrollingBadge className="mb-6" />
         <h1 className="text-4xl lg:text-5xl font-bold mb-4">Big City Navien Care Membership</h1>
         <p className="text-xl lg:text-2xl">
           Protect Your Investment. <span className="text-secondary font-semibold">Save ${MEMBERSHIP_PRICING.savings} When You Join!</span>
         </p>
         <p className="mt-3 text-primary-foreground/90">Professional maintenance from Navien-certified technicians</p>
         <p className="mt-4 text-sm text-primary-foreground/80">
-          Test enrollment is available below. Call (631) 361-9500 for assistance.
+          Enrollment is open below. Call (631) 361-9500 for assistance.
         </p>
       </div>
     </section>
@@ -72,6 +72,28 @@ const NavienCareMembership = () => (
           <span className="text-sm font-semibold text-foreground">
             Our team is certified by Navien and boiler manufacturers
           </span>
+        </div>
+      </div>
+    </section>
+
+    <section className="py-16 subtle-gradient">
+      <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
+        <div className="rounded-2xl border-2 border-secondary bg-card p-8 shadow-card">
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+            <ShieldCheck className="w-10 h-10 text-secondary shrink-0" />
+            <div>
+              <h2 className="text-2xl font-bold text-foreground mb-3">Keep your Navien manufacturer&apos;s warranty valid</h2>
+              <p className="text-foreground leading-relaxed">
+                Navien provides a strong manufacturer&apos;s warranty on parts (typically 5 years) and heat exchangers (10 to 15 years),
+                but they only cover 1 year of labor. Crucially, they can void the warranty if the homeowner cannot prove the unit
+                received professional annual maintenance.
+              </p>
+              <p className="mt-4 font-semibold text-primary">
+                Your Navien Care Membership is the proof that keeps that warranty valid &mdash; every annual visit is documented,
+                so you can show Navien the maintenance your system required.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -98,7 +120,7 @@ const NavienCareMembership = () => (
           <p className="text-sm mb-6">New installations retain a free first year after staff verifies eligibility. Call for your private invitation.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild size="lg" variant="secondary">
-              <a href="#enroll">Start Test Enrollment</a>
+              <a href="#enroll">Start Your Membership</a>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/contact-us">Request Info</Link>
@@ -144,7 +166,7 @@ const NavienCareMembership = () => (
 
     <section className="hero-gradient py-16">
       <div className="container mx-auto px-4 lg:px-8 text-center text-primary-foreground">
-        <ComingSoonBadge className="mb-4" />
+        <EnrollingBadge className="mb-4" />
         <h2 className="text-3xl font-bold mb-3">Ready to join?</h2>
         <p className="mb-6">
           Call (631) 361-9500 or visit bigcityplumbing.com. We&apos;d be happy to help you get started.
