@@ -112,10 +112,12 @@ const NavienCareMembership = () => (
             Regular annual membership: <span className="line-through">${MEMBERSHIP_PRICING.regular}</span>
           </p>
           <p className="text-6xl font-bold text-primary my-3">${MEMBERSHIP_PRICING.intro}</p>
-          <p className="text-muted-foreground mb-6">First year; then $325 automatically each year until cancellation. Applicable tax is additional.</p>
           <p className="text-foreground mb-6">
             Join now for our introductory first-year price of ${MEMBERSHIP_PRICING.intro} — that&apos;s ${MEMBERSHIP_PRICING.savings} off the
             regular annual price of ${MEMBERSHIP_PRICING.regular}.
+          </p>
+          <p className="text-muted-foreground mb-6">
+            First year only $275; then $325 automatically each year until cancellation. Applicable tax is additional.
           </p>
           <p className="text-sm mb-6">New installations retain a free first year after staff verifies eligibility. Call for your private invitation.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
