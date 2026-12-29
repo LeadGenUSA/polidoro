@@ -4,3 +4,4 @@
 - [x] Check membership tests and confirm live enrollment remains blocked.
 
 Live launch is intentionally deferred: the owner wants to finish testing without real charges.
+- [x] Make private installation invitation links land straight on the membership signup form.

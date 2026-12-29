@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
@@ -18,6 +18,14 @@ export function MembershipEnrollment(){
  const [token]=useState(()=>Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join(''));
  const [consent,setConsent]=useState(false);const [bot,setBot]=useState('');const [review,setReview]=useState(false);const [clientSecret,setClientSecret]=useState('');
  const checkout=useMutation({mutationFn:async()=>{const {data,error}=await supabase.functions.invoke('membership-payments',{body:{action:'checkout',environment,token,customer,inviteToken:invite||undefined,turnstileToken:bot,origin:window.location.origin}});if(error||data?.error){ const message=data?.error || (error && 'context' in error ? await (error.context as Response).clone().json().then(d=>d.error).catch(()=>null) : null); throw new Error(message||'Enrollment could not start. Please check bot verification and try again.'); }if(data.continueUrl){window.location.assign(data.continueUrl);return;}setClientSecret(data.clientSecret);},onError:()=>setBot('')});
+ // Private installation invitations land on the membership page; jump straight to the signup form.
+ useEffect(()=>{
+  if(!invite)return;
+  const target=document.getElementById('enroll');
+  if(!target)return;
+  const id=window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),150);
+  return()=>window.clearTimeout(id);
+ },[invite]);
  if(environment!=='sandbox')return null;
  return <section id="enroll" className="py-16 bg-background scroll-mt-28"><div className="container max-w-3xl mx-auto px-4"><h2 className="text-3xl font-bold text-primary mb-3">Start your test membership</h2><p className="text-muted-foreground mb-6">{invite?'Staff-issued new-installation invitation: eligibility is verified before the free first year is applied.':'$275 for your first year, then $325 automatically every year until you cancel.'} Applicable tax is shown separately. After checkout, sign your maintenance agreement here.</p>
  <div data-testid="enroll-plan" className="mb-6 rounded-xl border-2 border-secondary bg-secondary/10 p-4"><p className="font-bold text-primary">{invite?'Plan: New installation — first year free, then $325 per year':'Plan: Paid membership — $275 first year, then $325 per year'}</p>{invite&&<p className="text-sm mt-1">You opened a new-installation invitation link. <a className="text-primary underline" href="/navien-care-membership#enroll">Switch to the regular paid membership</a></p>}</div>

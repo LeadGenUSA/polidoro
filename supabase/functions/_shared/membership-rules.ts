@@ -27,3 +27,8 @@ export function validSignature(s: Signature) {
 export function invoicePaymentStatus(paid: boolean, freeInstallation: boolean, amountPaid: number, subscriptionStatus: string | null) {
  return paid ? (freeInstallation && amountPaid === 0 && subscriptionStatus === 'trialing' ? 'no_payment_required' : 'paid') : 'failed';
 }
+
+// Private installation invitations must land on the membership page's signup section, not its hero.
+export function installationInviteUrl(origin: string, token: string) {
+ return `${origin}/navien-care-membership?installation_invite=${token}#enroll`;
+}
