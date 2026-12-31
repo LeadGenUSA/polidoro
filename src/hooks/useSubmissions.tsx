@@ -1,6 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { fetchAllRows } from '@/lib/fetchAllRows';
+import { buildSubmissionsCsv, downloadTextFile, fetchCombinedWorkOrders } from '@/lib/workOrderExport';
 
 export type SubmissionStatus = 'new' | 'reviewed' | 'pending' | 'archived' | 'imported';
 export type SubmissionType = 'estimates' | 'work_orders' | 'surveys';
@@ -109,60 +111,29 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
   const [counts, setCounts] = useState({ new: 0, reviewed: 0, pending: 0, archived: 0, imported: 0, total: 0 });
   const { toast } = useToast();
 
+  const latestLoad = useRef(0);
+
   const fetchSubmissions = useCallback(async () => {
+    const load = ++latestLoad.current;
     setIsLoading(true);
     try {
-      let data: Submission[] = [];
-      
-      if (type === 'estimates') {
-        let query = supabase
-          .from('estimate_submissions')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        if (statusFilter !== 'all') {
-          query = query.eq('status', statusFilter);
-        } else {
-          query = query.neq('status', 'imported');
-        }
-        
-        const result = await query;
-        if (result.error) throw result.error;
-        data = (result.data || []) as unknown as EstimateSubmission[];
-      } else if (type === 'work_orders') {
-        let query = supabase
-          .from('work_order_submissions')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        if (statusFilter !== 'all') {
-          query = query.eq('status', statusFilter);
-        } else {
-          query = query.neq('status', 'imported');
-        }
-        
-        const result = await query;
-        if (result.error) throw result.error;
-        data = (result.data || []) as unknown as WorkOrderSubmission[];
-      } else if (type === 'surveys') {
-        let query = supabase
-          .from('survey_submissions')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        if (statusFilter !== 'all') {
-          query = query.eq('status', statusFilter);
-        } else {
-          query = query.neq('status', 'imported');
-        }
-        
-        const result = await query;
-        if (result.error) throw result.error;
-        data = (result.data || []) as unknown as SurveySubmission[];
-      }
-
+      const table =
+        type === 'estimates'
+          ? 'estimate_submissions'
+          : type === 'work_orders'
+            ? 'work_order_submissions'
+            : 'survey_submissions';
+      // Reads every matching record in batches, past the 1,000-row request cap.
+      const data = await fetchAllRows<Submission>(() => {
+        const query = supabase.from(table as 'work_order_submissions').select('*');
+        return statusFilter !== 'all'
+          ? query.eq('status', statusFilter)
+          : query.neq('status', 'imported');
+      });
+      if (load !== latestLoad.current) return;
       setSubmissions(data);
     } catch (error) {
+      if (load !== latestLoad.current) return;
       console.error('Error fetching submissions:', error);
       toast({
         title: 'Error',
@@ -170,7 +141,7 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
         variant: 'destructive',
       });
     } finally {
-      setIsLoading(false);
+      if (load === latestLoad.current) setIsLoading(false);
     }
   }, [type, statusFilter, toast]);
 
@@ -325,62 +296,52 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
       toast({ title: 'No data', description: 'No submissions to export', variant: 'destructive' });
       return;
     }
-
-    // Build header set: union of all top-level keys (except extra_fields)
-    // plus one column per extra_fields heading.
-    const baseHeaders: string[] = [];
-    const extraHeaders: string[] = [];
-    data.forEach((row) => {
-      Object.entries(row as unknown as Record<string, unknown>).forEach(([key, value]) => {
-        if (key === 'extra_fields') {
-          if (value && typeof value === 'object') {
-            Object.keys(value as Record<string, unknown>).forEach((k) => {
-              if (!extraHeaders.includes(k)) extraHeaders.push(k);
-            });
-          }
-          return;
-        }
-        if (!baseHeaders.includes(key)) baseHeaders.push(key);
-      });
-    });
-    const headers = [...baseHeaders, ...extraHeaders];
-
-    const cell = (value: unknown) => {
-      if (value === null || value === undefined) return '""';
-      if (Array.isArray(value)) return `"${value.join('; ')}"`;
-      return `"${String(value).replace(/"/g, '""')}"`;
-    };
-
-    const csvRows = [
-      headers.map((h) => `"${h.replace(/"/g, '""')}"`).join(','),
-      ...data.map((row) => {
-        const record = row as unknown as Record<string, unknown>;
-        const extras = (record.extra_fields as Record<string, unknown> | null) ?? {};
-        return headers
-          .map((header) =>
-            baseHeaders.includes(header) ? cell(record[header]) : cell(extras[header])
-          )
-          .join(',');
-      }),
-    ];
-
-    const csvContent = csvRows.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${type}_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
+    downloadTextFile(
+      buildSubmissionsCsv(data),
+      `${type}_${new Date().toISOString().split('T')[0]}.csv`,
+      'text/csv;charset=utf-8;',
+    );
     toast({ title: 'Export Complete', description: `Exported ${data.length} submissions to CSV` });
   };
 
+  const [isExportingAll, setIsExportingAll] = useState(false);
 
-  const exportToICS = () => {
-    if (type !== 'work_orders' || submissions.length === 0) {
+  // One file with every New, Reviewed and Imported work order, each once.
+  const exportAllWorkOrdersCSV = async () => {
+    setIsExportingAll(true);
+    try {
+      const { rows, byStatus } = await fetchCombinedWorkOrders();
+      if (rows.length === 0) {
+        toast({ title: 'No data', description: 'No work orders to export', variant: 'destructive' });
+        return;
+      }
+      downloadTextFile(
+        buildSubmissionsCsv(rows),
+        `all_work_orders_${new Date().toISOString().split('T')[0]}.csv`,
+        'text/csv;charset=utf-8;',
+      );
+      toast({
+        title: 'Export Complete',
+        description: `Exported ${rows.length.toLocaleString()} work orders (${byStatus.new.toLocaleString()} new, ${byStatus.reviewed.toLocaleString()} reviewed, ${byStatus.imported.toLocaleString()} imported)`,
+      });
+    } catch (error) {
+      console.error('Error exporting all work orders:', error);
+      toast({
+        title: 'Export failed',
+        description:
+          error instanceof Error && error.message.startsWith('Collected')
+            ? error.message
+            : 'Could not load every work order, so nothing was downloaded. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsExportingAll(false);
+    }
+  };
+
+  const exportToICS = (rows?: Submission[]) => {
+    const list = rows ?? submissions;
+    if (type !== 'work_orders' || list.length === 0) {
       toast({ title: 'No data', description: 'No work orders to export', variant: 'destructive' });
       return;
     }
@@ -400,7 +361,7 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
       return formatDate(d.toISOString());
     };
 
-    const events = (submissions as WorkOrderSubmission[]).map((wo) => {
+    const events = (list as WorkOrderSubmission[]).map((wo) => {
       const startDate = wo.job_date || wo.created_at;
       const dtStart = formatDate(startDate);
       const dtEnd = addHours(startDate, 2);
@@ -454,7 +415,7 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    toast({ title: 'Export Complete', description: `Exported ${submissions.length} work orders to ICS` });
+    toast({ title: 'Export Complete', description: `Exported ${list.length} work orders to ICS` });
   };
 
   return {
@@ -467,6 +428,8 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
     deleteSubmission,
     exportToCSV,
     exportToICS,
+    exportAllWorkOrdersCSV,
+    isExportingAll,
   };
 };
 

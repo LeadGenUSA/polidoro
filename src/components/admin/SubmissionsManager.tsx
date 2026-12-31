@@ -49,7 +49,9 @@ export const SubmissionsManager = () => {
     updateWorkOrder,
     deleteSubmission, 
     exportToCSV,
-    exportToICS
+    exportToICS,
+    exportAllWorkOrdersCSV,
+    isExportingAll
   } = useSubmissions(submissionType, statusFilter);
 
   const EXCLUDED_SEARCH_KEYS = [
@@ -182,16 +184,26 @@ export const SubmissionsManager = () => {
           </TabsList>
         </Tabs>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {submissionType === 'work_orders' && (
             <>
               <Button onClick={() => setImportOpen(true)} variant="outline" className="gap-2">
                 <Download className="w-4 h-4" />
                 Import CSV
               </Button>
-              <Button onClick={exportToICS} variant="outline" className="gap-2">
+              <Button onClick={() => exportToICS(filteredSubmissions)} variant="outline" className="gap-2">
                 <Calendar className="w-4 h-4" />
                 Export to Outlook
+              </Button>
+              <Button
+                onClick={exportAllWorkOrdersCSV}
+                variant="outline"
+                className="gap-2"
+                disabled={isExportingAll}
+                title="One CSV with every New, Reviewed and Imported work order"
+              >
+                {isExportingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                {isExportingAll ? 'Exporting…' : 'Export All Work Orders'}
               </Button>
             </>
           )}
@@ -268,7 +280,8 @@ export const SubmissionsManager = () => {
             </li>
             <li>
               <span className="font-medium text-foreground">Export CSV.</span> Exports exactly the records
-              currently listed, with every imported column as its own column.
+              currently listed, with every imported column as its own column. <span className="font-medium text-foreground">Export All Work Orders</span> ignores
+              the tab and search and downloads every New, Reviewed and Imported work order in one file.
             </li>
             <li>
               <span className="font-medium text-foreground">Email Results.</span> Sends your message to every
