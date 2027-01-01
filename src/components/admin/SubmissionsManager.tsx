@@ -191,7 +191,7 @@ export const SubmissionsManager = () => {
                 <Download className="w-4 h-4" />
                 Import CSV
               </Button>
-              <Button onClick={() => exportToICS(filteredSubmissions)} variant="outline" className="gap-2">
+              <Button onClick={() => exportToICS(filteredSubmissions)} disabled={isLoading} variant="outline" className="gap-2">
                 <Calendar className="w-4 h-4" />
                 Export to Outlook
               </Button>
@@ -207,7 +207,7 @@ export const SubmissionsManager = () => {
               </Button>
             </>
           )}
-          <Button onClick={() => exportToCSV(filteredSubmissions)} variant="outline" className="gap-2">
+          <Button onClick={() => exportToCSV(filteredSubmissions)} disabled={isLoading} variant="outline" className="gap-2">
             <Upload className="w-4 h-4" />
             Export CSV
           </Button>
@@ -215,7 +215,7 @@ export const SubmissionsManager = () => {
             onClick={() => setEmailOpen(true)}
             variant="outline"
             className="gap-2"
-            disabled={emailRecipientCount === 0}
+            disabled={isLoading || emailRecipientCount === 0}
           >
             <Mail className="w-4 h-4" />
             Email Results{emailRecipientCount > 0 ? ` (${emailRecipientCount})` : ''}
@@ -392,7 +392,7 @@ export const SubmissionsManager = () => {
         </TabsList>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-12">
+          <div role="status" aria-label="Loading submissions" className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : filteredSubmissions.length === 0 ? (

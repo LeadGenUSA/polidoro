@@ -116,6 +116,7 @@ export const useSubmissions = (type: SubmissionType, statusFilter: SubmissionSta
   const fetchSubmissions = useCallback(async () => {
     const load = ++latestLoad.current;
     setIsLoading(true);
+    setSubmissions([]);
     try {
       const table =
         type === 'estimates'

@@ -76,5 +76,5 @@ export function downloadTextFile(content: string, filename: string, mime: string
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
